@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "runtime": [
     "tokens.css",
     "tokens-high-contrast.css",
@@ -8,6 +8,7 @@
     "icons.svg",
     "icons.js",
     "navigation.js",
+    "illustrations.js",
     "product-icons",
     "starter.html"
   ],
@@ -31,7 +32,8 @@
     "unified-navigation.html",
     "skins.html",
     "switch-skin.html",
-    "skeletons.html"
+    "skeletons.html",
+    "illustration.html"
   ],
   "canonicalPrototypeDirs": ["PLG", "img"]
 }
