@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="tokens-dark.css">
   <link rel="stylesheet" href="components.css">
   <script src="icons.js"></script>
+  <script src="illustrations.js"></script>
 
   <style>
     /* Reference page chrome — not part of the components */
@@ -1285,19 +1286,19 @@
           <a href="showcases/empty.html">Playground</a>
         </span>
       </div>
-      <p class="lead">Tinted circular media slot + title + description + optional CTA. Use <code>--sm</code> for the compact form.</p>
+      <p class="lead">Illustration + title + description + optional CTA. The media slot takes any of the 17 kit illustrations (<code>illustrations.js</code>, pick one with <code>data-illustration</code> &mdash; see the <a href="prototypes/illustration.html">illustration gallery</a>) or, without one, a tinted circle for an icon. Use <code>--sm</code> for the compact form.</p>
 
       <div class="showcase__row showcase__row--block">
         <span class="showcase__label">Default with CTA &middot; compact</span>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-7);">
           <div class="empty-state">
-            <div class="empty-state__media"><img src="illustrations/illustration-telescope.svg" alt=""></div>
+            <div class="empty-state__media"><svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg></div>
             <h3 class="empty-state__title">Place your title here</h3>
             <p class="empty-state__text">Please, fill this text box with your content.</p>
             <button class="btn btn--secondary">Button</button>
           </div>
           <div class="empty-state empty-state--sm">
-            <div class="empty-state__media"><img src="illustrations/illustration-satellite.svg" alt=""></div>
+            <div class="empty-state__media"><svg class="illustration" data-illustration="discovery" aria-hidden="true"></svg></div>
             <h3 class="empty-state__title">No results found</h3>
             <p class="empty-state__text">Try adjusting your filters.</p>
           </div>

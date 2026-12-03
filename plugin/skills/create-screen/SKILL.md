@@ -35,6 +35,7 @@ if [ ! -f .lexicon ]; then
       [ -d "$TMP/$d" ] && mkdir -p "$d" && cp -R "$TMP/$d/." "$d/"
     done
     [ -f "$TMP/navigation.js" ] && cp "$TMP/navigation.js" ./
+    [ -f "$TMP/illustrations.js" ] && cp "$TMP/illustrations.js" ./
     printf '{"version":"%s","lastCheck":"%s"}\n' "$VER" "$(date +%F)" > .lexicon
     echo "Kit $VER installed."
   else
@@ -83,6 +84,7 @@ Examine `prototypes/` and `showcases/` first: a similar layout may already exist
 
 - Read ONLY the targeted `showcases/<component>.html` for components you actually use. Never `cat components.css` whole.
 - Icons: `grep '<symbol id=' icons.svg | grep -i <keyword>` and reference as `<svg class="lexicon-icon"><use href="#name"></use></svg>`. Never `cat icons.svg`.
+- Empty-state art: add `<script src="../illustrations.js"></script>` after `icons.js` and put `<svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg>` in `.empty-state__media`. The 17 names are listed in the ILLUSTRATION block of `components.css` and shown in `prototypes/illustration.html`. Never paste the SVG paths by hand.
 - Skim `prototypes/` with `ls`; read at most the one closest example.
 
 ## Hard rules
