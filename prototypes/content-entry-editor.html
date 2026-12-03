@@ -21,12 +21,13 @@
   <link rel="stylesheet" href="../tokens-dark.css">
   <link rel="stylesheet" href="../components.css">
   <script src="../icons.js"></script>
+  <script src="../illustrations.js"></script>
   <style>
     /* ── Layout glue only: every measure is a kit token ── */
     :root {
       --cee-form-max-w: calc(var(--spacing-10) * 25);                    /* form column */
       --cee-panel-w: calc(var(--spacing-10) * 6 + var(--spacing-8));      /* side panel */
-      --cee-block-h: calc(var(--spacing-10) * 6 + var(--spacing-4));      /* editor height, empty-state text */
+      --cee-block-h: calc(var(--spacing-10) * 6 + var(--spacing-4));      /* editor height */
       --cee-menu-w-sm: calc(var(--spacing-10) * 2 + var(--spacing-7));
       --cee-menu-w: calc(var(--spacing-10) * 3 + var(--spacing-5));
       --cee-menu-w-md: calc(var(--spacing-10) * 4 + var(--spacing-3));
@@ -143,11 +144,6 @@
     .cee-channel-trigger { font-size: var(--font-size-base); font-weight: var(--font-weight-normal); }
     .cee-preview-body { display: flex; align-items: center; justify-content: center; background: var(--color-white); }
     .cee-preview-body.is-ready { padding: 0; }
-    .cee-illus { width: calc(var(--spacing-10) * 2 + var(--spacing-8)); height: calc(var(--spacing-10) + var(--spacing-6) + var(--spacing-1)); }
-    .cee-illus__back { fill: var(--color-primary-l1); }
-    .cee-illus__front { fill: var(--color-primary); }
-    .cee-illus__detail { fill: var(--color-white); }
-    .cee-empty-text { max-width: var(--cee-block-h); }
     .cee-preview-frame { width: 100%; height: 100%; box-sizing: border-box; padding: var(--spacing-7); background: var(--color-light); overflow: auto; }
     .cee-preview-doc { margin: 0 auto; background: var(--color-white); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); padding: var(--spacing-8); line-height: 1.6; }
     .cee-preview-doc[data-channel="mobile"] { max-width: var(--cee-channel-mobile); }
@@ -526,26 +522,11 @@
     </div>
     <div class="side-panel__body cee-preview-body" id="preview-body">
       <div class="empty-state empty-state--sm" id="preview-empty">
-        <!-- Illustration: three content documents (text · image · layout) -->
-        <svg class="cee-illus" viewBox="0 0 200 110" aria-hidden="true" focusable="false">
-          <g transform="rotate(-18 52 66)">
-            <rect class="cee-illus__back" x="22" y="28" width="60" height="76" rx="6"/>
-            <rect class="cee-illus__detail" x="32" y="52" width="36" height="4" rx="2"/>
-            <rect class="cee-illus__detail" x="32" y="62" width="40" height="4" rx="2"/>
-            <rect class="cee-illus__detail" x="32" y="72" width="24" height="4" rx="2"/>
-          </g>
-          <g transform="rotate(18 148 66)">
-            <rect class="cee-illus__back" x="118" y="28" width="60" height="76" rx="6"/>
-            <rect class="cee-illus__detail" x="130" y="50" width="16" height="28" rx="2"/>
-            <rect class="cee-illus__detail" x="150" y="50" width="16" height="12" rx="2"/>
-            <rect class="cee-illus__detail" x="150" y="66" width="16" height="12" rx="2"/>
-          </g>
-          <path class="cee-illus__front" d="M68 4 H120 L138 22 V100 A6 6 0 0 1 132 106 H68 A6 6 0 0 1 62 100 V10 A6 6 0 0 1 68 4 Z"/>
-          <circle class="cee-illus__detail" cx="86" cy="54" r="5"/>
-          <path class="cee-illus__detail" d="M74 86 L92 64 L101 75 L112 61 L128 86 Z"/>
-        </svg>
+        <div class="empty-state__media">
+          <svg class="illustration" data-illustration="document" aria-hidden="true"></svg>
+        </div>
         <h3 class="empty-state__title">Nothing to Show Yet</h3>
-        <p class="empty-state__text cee-empty-text">Select a channel and save as draft or publish to see your changes here.</p>
+        <p class="empty-state__text">Select a channel and save as draft or publish to see your changes here.</p>
       </div>
       <div class="cee-preview-frame" id="preview-frame" hidden>
         <article class="cee-preview-doc" id="preview-doc">
