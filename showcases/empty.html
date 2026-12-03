@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../tokens-dark.css">
   <link rel="stylesheet" href="../components.css">
   <script src="../icons.js"></script>
+  <script src="../illustrations.js"></script>
 
   <style>
     .showcase { max-width: 720px; margin: 0 auto; padding: var(--spacing-9) var(--spacing-7); }
@@ -35,14 +36,18 @@
   <h1>Empty State</h1>
   <p class="lead">
     Source: <a href="https://www.figma.com/design/YNNkt9Xd6ImDtEvIz4tETF/Lexicon-Components?node-id=1574-19191">Figma — Lexicon Components</a>.
-    Tinted circular media slot + title + description + optional CTA. Use <code>--sm</code> for the compact form.
+    Illustration + title + description + optional CTA. Use <code>--sm</code> for the compact form.
+    The media slot takes one of the kit illustrations (load <code>illustrations.js</code>, then
+    <code>&lt;svg class="illustration" data-illustration="telescope" aria-hidden="true"&gt;&lt;/svg&gt;</code>);
+    they follow the skin and stop moving under reduced motion. All 17 are in the
+    <a href="../prototypes/illustration.html">illustration gallery</a>. Without an illustration the slot is a tinted circle for an icon.
   </p>
 
   <div class="showcase__row">
     <span class="showcase__label">Default — illustration, title, text, CTA</span>
     <div class="empty-state">
       <div class="empty-state__media">
-        <img src="../illustrations/illustration-telescope.svg" alt="">
+        <svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg>
       </div>
       <h2 class="empty-state__title">Place your title here</h2>
       <p class="empty-state__text">Please, fill this text box with your content.</p>
@@ -54,7 +59,7 @@
     <span class="showcase__label">No CTA</span>
     <div class="empty-state">
       <div class="empty-state__media">
-        <img src="../illustrations/illustration-spaceship.svg" alt="">
+        <svg class="illustration" data-illustration="discovery" aria-hidden="true"></svg>
       </div>
       <h2 class="empty-state__title">No results found</h2>
       <p class="empty-state__text">Try adjusting your search filters or try a different keyword.</p>
@@ -65,10 +70,33 @@
     <span class="showcase__label">Compact (sm)</span>
     <div class="empty-state empty-state--sm">
       <div class="empty-state__media">
-        <img src="../illustrations/illustration-satellite.svg" alt="">
+        <svg class="illustration" data-illustration="document" aria-hidden="true"></svg>
       </div>
       <h2 class="empty-state__title">Place your title here</h2>
       <p class="empty-state__text">Please, fill this text box with your content.</p>
+    </div>
+  </div>
+
+  <div class="showcase__row">
+    <span class="showcase__label">AI Hub — purple set</span>
+    <div class="empty-state">
+      <div class="empty-state__media">
+        <svg class="illustration" data-illustration="ai-chat" aria-hidden="true"></svg>
+      </div>
+      <h2 class="empty-state__title">No conversations yet</h2>
+      <p class="empty-state__text">Ask the assistant anything to start your first conversation.</p>
+      <button class="btn btn--primary">Start a conversation</button>
+    </div>
+  </div>
+
+  <div class="showcase__row">
+    <span class="showcase__label">Icon instead of an illustration</span>
+    <div class="empty-state empty-state--sm">
+      <div class="empty-state__media">
+        <svg class="lexicon-icon"><use href="#search"></use></svg>
+      </div>
+      <h2 class="empty-state__title">No results found</h2>
+      <p class="empty-state__text">Try adjusting your search filters or try a different keyword.</p>
     </div>
   </div>
 

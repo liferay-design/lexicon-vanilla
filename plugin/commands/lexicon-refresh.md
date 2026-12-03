@@ -35,6 +35,7 @@ rm -rf shells showcases
 cp -R "$TMP/shells" "$TMP/showcases" ./
 if [ -d "$TMP/product-icons" ]; then rm -rf product-icons; cp -R "$TMP/product-icons" ./; fi
 [ -f "$TMP/navigation.js" ] && cp "$TMP/navigation.js" ./
+[ -f "$TMP/illustrations.js" ] && cp "$TMP/illustrations.js" ./
 
 # Prototypes: overwrite ONLY the canonical examples listed in kit-manifest.json.
 # Your own prototypes are never touched or deleted.

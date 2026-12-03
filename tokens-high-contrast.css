@@ -296,3 +296,34 @@
     --indigo-l5: #F5F6FF;
   }
 }
+
+
+/* Light HC adjustment — the art DOES reskin under the HC skins, but
+   the kit's current light-hc primary scale is degenerate (l0–l3 share
+   one flat tone, d1 = d2), which melts the art's tonal steps into
+   blobs. Dark HC is properly graded in the kit and needs no help.
+   The values below are the regenerated light-hc primary scale from
+   the canonical Figma High Contrast export (see PR #3), scoped to
+   the art only (moved here from prototypes/illustration.html so the
+   literals stay in a token file); if the kit ever adopts the
+   regenerated HC palette, this block becomes redundant. */
+.light-hc .illustration {
+  --color-primary-d2: #001133;
+  --color-primary-d1: #002161;
+  --color-primary:    #002875;
+  --color-primary-l0: #0058FF;
+  --color-primary-l1: #387DFF;
+  --color-primary-l2: #70A0FF;
+  --color-primary-l3: #F5F8FF;
+  --purple-d4: #0F001A;
+  --purple-d3: #210038;
+  --purple-d2: #390061;
+  --purple-d1: #4B0080;
+  --purple:    #5F00A3;
+  --purple-l1: #A11FFF;
+  --purple-l2: #BD61FF;
+  --purple-l3: #CC99FF;
+  --purple-l4: #DEBDFF;
+  --purple-l5: #F7F0FF;
+  --color-white:      #FFFFFF;
+}

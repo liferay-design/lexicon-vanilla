@@ -52,12 +52,13 @@ vanilla/
 ├── components.css              ← all components: .btn, .alert, .picker, .table, …
 ├── icons.svg                   ← canonical sprite (513 Clay icons, source of truth)
 ├── icons.js                    ← runtime loader: inlines icons.svg into <body> on load
+├── illustrations.js            ← runtime loader: fills <svg data-illustration="…"> with the animated empty-state art
 ├── navigation.js               ← opt-in behaviour for the Top Bar / Side Menu / Global Menu satellites
 ├── index.html                  ← single-page catalogue with sidebar skin selector
 ├── colors.html                 ← full color token palette (142 tokens)
 ├── starter.html                ← scaffold for new prototypes (copy → edit)
 ├── showcases/                  ← one live showcase per component (button.html, alert.html, …)
-├── illustrations/              ← decorative SVGs (satellite, spaceship, telescope)
+├── illustrations/              ← static decorative SVGs (satellite, spaceship, telescope, PLG); prefer illustrations.js
 ├── product-icons/              ← full-colour product artwork, 20 + 40px frames (<img>, not the sprite)
 └── prototypes/                 ← designer outputs (created on demand)
 ```
