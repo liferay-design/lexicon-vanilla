@@ -21,11 +21,153 @@
   <link rel="stylesheet" href="../tokens-dark.css">
   <link rel="stylesheet" href="../components.css">
   <script src="../icons.js"></script>
+  <style>
+    /* ── Layout glue only: every measure is a kit token ── */
+    :root {
+      --cee-form-max-w: calc(var(--spacing-10) * 25);                    /* form column */
+      --cee-panel-w: calc(var(--spacing-10) * 6 + var(--spacing-8));      /* side panel */
+      --cee-block-h: calc(var(--spacing-10) * 6 + var(--spacing-4));      /* editor height, empty-state text */
+      --cee-menu-w-sm: calc(var(--spacing-10) * 2 + var(--spacing-7));
+      --cee-menu-w: calc(var(--spacing-10) * 3 + var(--spacing-5));
+      --cee-menu-w-md: calc(var(--spacing-10) * 4 + var(--spacing-3));
+      --cee-menu-w-lg: calc(var(--spacing-10) * 5 + var(--spacing-9));
+      --cee-menu-max-h: calc(var(--spacing-10) * 5);
+      --cee-menu-max-h-lg: var(--cee-panel-w);
+      --cee-modal-w: calc(var(--spacing-10) * 10);
+      --cee-channel-mobile: calc(var(--spacing-10) * 7 + var(--spacing-9));
+      --cee-channel-email: calc(var(--spacing-10) * 12 + var(--spacing-7));
+    }
+    [hidden] { display: none !important; }
+
+    .cee-page { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--color-white); font-family: var(--font-family-base); color: var(--color-dark); }
+    .cee-anchor { position: relative; }
+    .cee-actions { display: flex; align-items: center; gap: var(--spacing-3); }
+    .cee-muted { opacity: 0.6; }
+
+    /* Menus anchored under their trigger */
+    .cee-menu { position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 50; }
+    .cee-menu--end { left: auto; right: 0; }
+    .cee-menu--fill { right: 0; min-width: 0; }
+    .cee-menu--sm { min-width: var(--cee-menu-w-sm); }
+    .cee-menu--md { min-width: var(--cee-menu-w); }
+    .cee-menu--lg { min-width: var(--cee-menu-w-md); }
+    .cee-menu--xl { min-width: var(--cee-menu-w-lg); }
+    .cee-menu--scroll { max-height: var(--cee-menu-max-h); overflow-y: auto; }
+    .cee-menu--tall { max-height: var(--cee-menu-max-h-lg); }
+
+    /* Top bar */
+    .cee-header { box-sizing: border-box; flex: 0 0 auto; }
+    .cee-header .btn--sm { font-size: var(--font-size-base); }
+    .cee-header__divider { width: 1px; align-self: stretch; margin: var(--spacing-3) 0; background: var(--color-secondary-l3); }
+    .cee-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .cee-split-caret[aria-expanded="true"] { background: var(--color-primary-d1); }
+    .cee-split-caret[aria-expanded="true"] + .nav-tip__bubble { opacity: 0; }
+    .cee-tip-end { left: auto; right: 0; transform: none; }
+
+    /* Body: form · side panel · icon rail · preview */
+    .cee-body { display: flex; flex: 1 1 auto; min-height: 0; }
+    .cee-main { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: var(--spacing-8) var(--spacing-9); }
+    .cee-form { max-width: var(--cee-form-max-w); margin: 0 auto; display: flex; flex-direction: column; gap: var(--spacing-9); }
+    .cee-lang { align-self: flex-start; }
+
+    /* Title: bare input with a left rule; boxed in danger colours on error */
+    .cee-title-wrap { border-left: var(--spacing-1) solid var(--color-secondary-l2); padding-left: var(--spacing-5); }
+    .cee-title-wrap:focus-within { border-left-color: var(--color-primary); }
+    .cee-title-wrap.is-error { border: 1px solid var(--color-danger-l1); background: var(--color-danger-l2); border-radius: var(--rounded-md); padding: 0 var(--spacing-4); }
+    .cee-title-wrap.is-error:focus-within { border-color: var(--color-danger-l1); box-shadow: var(--focus-ring); }
+    .cee-title { width: 100%; box-sizing: border-box; border: 0; outline: none; background: transparent; padding: var(--spacing-2) 0; font-family: var(--font-family-base); font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); color: var(--color-dark); }
+    .cee-title:placeholder-shown { font-style: italic; }
+
+    /* Space + Friendly URL */
+    .cee-meta { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--spacing-7); row-gap: var(--spacing-5); }
+    .cee-meta__key { display: flex; align-items: center; gap: var(--spacing-4); font-weight: var(--font-weight-bold); }
+    .cee-meta__key .lexicon-icon, .cee-help-icon { color: var(--color-secondary); }
+    .cee-meta__value { display: flex; align-items: center; gap: var(--spacing-3); }
+    .cee-site-sticker { color: var(--color-danger); border-color: var(--color-danger); background: var(--color-white); }
+
+    /* Rich text toolbar + editor */
+    .cee-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-1); padding: var(--spacing-3); border: 1px solid var(--color-secondary-l3); border-bottom: 0; border-radius: var(--rounded-md) var(--rounded-md) 0 0; background: var(--color-white); }
+    .cee-toolbar .picker { min-width: 0; }
+    .cee-toolbar__sep { width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3); }
+    .cee-toolbar__text { font-weight: var(--font-weight-normal); }
+    .cee-toolbar__select { justify-content: space-between; font-weight: var(--font-weight-normal); }
+    .cee-toolbar__select--styles { min-width: calc(var(--spacing-10) * 2 + var(--spacing-7)); }
+    .cee-toolbar__select--format { min-width: calc(var(--spacing-10) * 2 + var(--spacing-8)); }
+    .cee-toolbar__caret { padding: 0 var(--spacing-2); gap: var(--spacing-1); }
+    .cee-rte { min-height: var(--cee-block-h); padding: var(--spacing-6); background: var(--color-light); border: 1px solid var(--color-secondary-l3); border-radius: 0 0 var(--rounded-md) var(--rounded-md); outline: none; font-size: var(--font-size-md); line-height: 1.6; color: var(--color-dark); }
+    .cee-rte-placeholder { position: absolute; top: var(--spacing-6); left: var(--spacing-6); pointer-events: none; color: var(--color-dark); opacity: 0.6; font-size: var(--font-size-md); line-height: 1.6; }
+    .cee-rte-source { min-height: var(--cee-block-h); font-family: monospace; border-radius: 0 0 var(--rounded-md) var(--rounded-md); }
+    .cee-rte table, .cee-preview-doc table { border-collapse: collapse; width: 100%; }
+    .cee-rte td, .cee-preview-doc td { border: 1px solid var(--color-secondary-l3); padding: var(--spacing-2-5); }
+
+    /* Side panels (slide in from the right, see slide() in the script) */
+    .cee-panel { width: var(--cee-panel-w); height: auto; flex: 0 0 auto; box-shadow: none; border-left: 1px solid var(--color-secondary-l3); }
+    .cee-panel--preview { width: 50%; }
+    .cee-panel.is-sliding { overflow: hidden; align-items: flex-start; }
+    .cee-panel.is-sliding > * { box-sizing: border-box; }
+    .cee-panel__tools { display: flex; align-items: center; gap: var(--spacing-1); }
+    .cee-stack { display: flex; flex-direction: column; gap: var(--spacing-6); }
+    .cee-stack--md { gap: var(--spacing-5); }
+    .cee-stack--sm { gap: var(--spacing-4); }
+    .cee-hint { margin: 0; opacity: 0.7; line-height: 1.5; }
+    .cee-props { margin: 0; }
+    .cee-props__row { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-5); padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-secondary-l3); }
+    .cee-props dt { opacity: 0.7; }
+    .cee-props dd { margin: 0; }
+    .cee-group__header { width: 100%; padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--color-secondary-l3); }
+    .cee-group__header .lexicon-icon { transition: transform 150ms ease; }
+    .cee-group__header[aria-expanded="false"] .lexicon-icon { transform: rotate(-90deg); }
+    .cee-group__body { display: flex; flex-direction: column; gap: var(--spacing-3); padding-top: var(--spacing-4); }
+    .cee-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .cee-rail { flex: 0 0 auto; border: 0; border-left: 1px solid var(--color-secondary-l3); border-radius: 0; padding-top: var(--spacing-3); }
+
+    /* Comments */
+    .cee-comments { list-style: none; margin: 0 calc(-1 * var(--spacing-7)); padding: 0; }
+    .cee-comment { padding: var(--spacing-6) var(--spacing-7); border-top: 1px solid var(--color-secondary-l3); }
+    .cee-comment--reply { padding: var(--spacing-5) 0 0 var(--spacing-8); border-top: 0; }
+    .cee-comment .btn--sm { font-size: var(--font-size-base); }
+    .cee-comment__head { display: flex; align-items: flex-start; gap: var(--spacing-5); }
+    .cee-comment__avatar { background: var(--color-white); border: 1px solid var(--color-secondary-l3); color: var(--color-dark); }
+    .cee-comment__who { flex: 1 1 auto; min-width: 0; }
+    .cee-comment__name { font-weight: var(--font-weight-bold); }
+    .cee-comment__time { opacity: 0.6; font-size: var(--font-size-base); }
+    .cee-comment__text { margin: var(--spacing-5) 0 var(--spacing-4); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cee-comment__reply { margin-top: var(--spacing-4); }
+    .cee-comment__reply .cee-actions { margin-top: var(--spacing-3); }
+    .cee-comment__replies { list-style: none; margin: 0; padding: 0; }
+
+    /* Preview */
+    .cee-preview-title { display: flex; align-items: center; gap: var(--spacing-3); }
+    .cee-channel-bar { display: flex; align-items: center; gap: var(--spacing-5); padding: var(--spacing-5) var(--spacing-7); border-bottom: 1px solid var(--color-secondary-l3); }
+    .cee-channel-bar__label { font-weight: var(--font-weight-bold); }
+    .cee-channel-trigger { font-size: var(--font-size-base); font-weight: var(--font-weight-normal); }
+    .cee-preview-body { display: flex; align-items: center; justify-content: center; background: var(--color-white); }
+    .cee-preview-body.is-ready { padding: 0; }
+    .cee-illus { width: calc(var(--spacing-10) * 2 + var(--spacing-8)); height: calc(var(--spacing-10) + var(--spacing-6) + var(--spacing-1)); }
+    .cee-illus__back { fill: var(--color-primary-l1); }
+    .cee-illus__front { fill: var(--color-primary); }
+    .cee-illus__detail { fill: var(--color-white); }
+    .cee-empty-text { max-width: var(--cee-block-h); }
+    .cee-preview-frame { width: 100%; height: 100%; box-sizing: border-box; padding: var(--spacing-7); background: var(--color-light); overflow: auto; }
+    .cee-preview-doc { margin: 0 auto; background: var(--color-white); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); padding: var(--spacing-8); line-height: 1.6; }
+    .cee-preview-doc[data-channel="mobile"] { max-width: var(--cee-channel-mobile); }
+    .cee-preview-doc[data-channel="email"] { max-width: var(--cee-channel-email); }
+    .cee-preview-h { margin: 0 0 var(--spacing-5); font-size: var(--font-size-2xl); }
+
+    /* Overlays */
+    .cee-modal { max-width: var(--cee-modal-w); }
+    .cee-modal__body { display: flex; flex-direction: column; gap: var(--spacing-5); }
+    .cee-modal__body p { margin: 0; }
+    .cee-dp { position: fixed; z-index: 1100; }
+    .cee-dp-dot { width: var(--spacing-3); height: var(--spacing-3); }
+    .cee-dp-time { flex: 1 1 auto; width: auto; }
+    .cee-toast { position: fixed; right: var(--spacing-9); bottom: var(--spacing-7); z-index: 100; }
+  </style>
 </head>
-<body style="margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--color-white); font-family: var(--font-family-base); color: var(--color-dark);">
+<body class="cee-page">
 
 <!-- ─── Top bar ─────────────────────────────────────────────────── -->
-<header class="control-menu" style="box-sizing: border-box; flex: 0 0 auto;">
+<header class="control-menu cee-header">
   <div class="control-menu__left">
     <div class="control-menu__btns">
       <button class="control-menu__btn" type="button" aria-label="Back">
@@ -35,21 +177,21 @@
     <span class="control-menu__title">Edit new basic web content</span>
   </div>
   <div class="control-menu__right">
-    <button class="btn btn--borderless btn--sm" type="button" id="preview-btn" aria-pressed="false" aria-controls="preview-panel" style="font-size: var(--font-size-base);">
+    <button class="btn btn--borderless btn--sm" type="button" id="preview-btn" aria-pressed="false" aria-controls="preview-panel">
       <svg class="lexicon-icon"><use href="#view"></use></svg>
       Preview
     </button>
-    <span aria-hidden="true" style="width: 1px; align-self: stretch; margin: var(--spacing-3) 0; background: var(--color-secondary-l3);"></span>
-    <button class="btn btn--borderless btn--sm" type="button" style="font-size: var(--font-size-base);">Cancel</button>
-    <button class="btn btn--secondary btn--sm" type="button" id="save-draft" style="font-size: var(--font-size-base);">Save as Draft</button>
+    <span class="cee-header__divider" aria-hidden="true"></span>
+    <button class="btn btn--borderless btn--sm" type="button">Cancel</button>
+    <button class="btn btn--secondary btn--sm" type="button" id="save-draft">Save as Draft</button>
     <div class="btn-group">
-      <button class="btn btn--primary btn--sm" type="button" id="publish" style="font-size: var(--font-size-base);">Publish</button>
-      <span class="nav-tip" id="publish-options" style="position: relative;">
-        <button class="btn btn--primary btn--sm btn--icon" type="button" id="publish-options-btn" aria-label="Publish Options" aria-haspopup="menu" aria-expanded="false" style="border-top-left-radius: 0; border-bottom-left-radius: 0;">
+      <button class="btn btn--primary btn--sm" type="button" id="publish">Publish</button>
+      <span class="nav-tip cee-anchor" id="publish-options">
+        <button class="btn btn--primary btn--sm btn--icon cee-split-caret" type="button" id="publish-options-btn" aria-label="Publish Options" aria-haspopup="menu" aria-expanded="false">
           <svg class="lexicon-icon"><use href="#caret-bottom"></use></svg>
         </button>
-        <span class="tooltip tooltip--align-end nav-tip__bubble" role="tooltip" id="publish-options-tip" style="left: auto; right: 0; transform: none;">Publish Options</span>
-        <ul class="dropdown" role="menu" id="publish-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); right: 0; z-index: 60;">
+        <span class="tooltip tooltip--align-end nav-tip__bubble cee-tip-end" role="tooltip" id="publish-options-tip">Publish Options</span>
+        <ul class="dropdown cee-menu cee-menu--end" role="menu" id="publish-menu" hidden>
           <li><button class="dropdown__item" type="button" role="menuitem" id="schedule-publication">
             <svg class="lexicon-icon dropdown__item-icon"><use href="#date-time"></use></svg>
             Schedule Publication
@@ -61,20 +203,20 @@
 </header>
 
 <!-- ─── Body: form · side panel · icon rail ─────────────────────── -->
-<div style="display: flex; flex: 1 1 auto; min-height: 0;">
+<div class="cee-body">
 
   <!-- Form -->
-  <main style="flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: var(--spacing-8) var(--spacing-9);">
-    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--spacing-9);">
+  <main class="cee-main">
+    <div class="cee-form">
 
       <!-- Language picker -->
-      <div class="picker lang-picker" id="lang-picker" style="align-self: flex-start;">
+      <div class="picker lang-picker cee-lang" id="lang-picker">
         <button class="btn btn--secondary picker__trigger" type="button" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
           <svg class="lang-picker__flag"><use href="#flags-en-US"></use></svg>
           <span class="picker__trigger-text">en-US</span>
           <svg class="lexicon-icon lexicon-icon-sm"><use href="#caret-double"></use></svg>
         </button>
-        <ul class="dropdown" role="listbox" aria-label="Language" id="lang-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 50; min-width: 280px; max-height: 320px; overflow-y: auto;">
+        <ul class="dropdown cee-menu cee-menu--xl cee-menu--scroll cee-menu--tall" role="listbox" aria-label="Language" id="lang-menu" hidden>
           <li><button class="dropdown__item lang-picker__item is-active" type="button" role="option" aria-selected="true" data-locale="en-US">
             <svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>
             <svg class="lang-picker__flag"><use href="#flags-en-US"></use></svg>
@@ -129,29 +271,28 @@
       <!-- Title -->
       <div class="input" id="title-field">
         <label class="input__label" for="f-title">Title <span class="input__required">*</span></label>
-        <div id="title-wrap" style="border-left: 2px solid var(--color-secondary-l2); padding-left: var(--spacing-5);">
-          <input id="f-title" type="text" placeholder="New Basic Web Content" autocomplete="off"
-                 style="width: 100%; box-sizing: border-box; border: 0; outline: none; background: transparent; padding: var(--spacing-2) 0; font-family: var(--font-family-base); font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); font-style: italic; color: var(--color-dark);">
+        <div class="cee-title-wrap" id="title-wrap">
+          <input class="cee-title" id="f-title" type="text" placeholder="New Basic Web Content" autocomplete="off">
         </div>
-        <span class="input__feedback" id="title-error" style="display: none;">
+        <span class="input__feedback" id="title-error" hidden>
           <svg class="lexicon-icon"><use href="#exclamation-full"></use></svg>
           <span>This field is required.</span>
         </span>
       </div>
 
       <!-- Space + Friendly URL -->
-      <div style="display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--spacing-7); row-gap: var(--spacing-5);">
-        <span style="display: flex; align-items: center; gap: var(--spacing-4); font-weight: var(--font-weight-bold);">
-          <svg class="lexicon-icon" style="color: var(--color-secondary);"><use href="#sites"></use></svg>
+      <div class="cee-meta">
+        <span class="cee-meta__key">
+          <svg class="lexicon-icon"><use href="#sites"></use></svg>
           Space
         </span>
-        <span style="display: flex; align-items: center; gap: var(--spacing-3);">
-          <span class="sticker sticker--outline" style="color: var(--color-danger); border-color: var(--color-danger); background: var(--color-white);">D</span>
+        <span class="cee-meta__value">
+          <span class="sticker sticker--outline cee-site-sticker">D</span>
           Default
         </span>
 
-        <label for="f-url" style="display: flex; align-items: center; gap: var(--spacing-4); font-weight: var(--font-weight-bold);">
-          <svg class="lexicon-icon" style="color: var(--color-secondary);"><use href="#link"></use></svg>
+        <label class="cee-meta__key" for="f-url">
+          <svg class="lexicon-icon"><use href="#link"></use></svg>
           Friendly URL
         </label>
         <input id="f-url" class="input__field" type="text" value="new-basic-web-content">
@@ -161,20 +302,19 @@
       <div class="input">
         <label class="input__label" id="content-label">Content</label>
         <div>
-          <div id="rte-toolbar" role="toolbar" aria-label="Formatting"
-               style="display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-1); padding: var(--spacing-3); border: 1px solid var(--color-secondary-l3); border-bottom: 0; border-radius: var(--rounded-md) var(--rounded-md) 0 0; background: var(--color-white);">
+          <div class="cee-toolbar" id="rte-toolbar" role="toolbar" aria-label="Formatting">
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Accessibility checker"><svg class="lexicon-icon"><use href="#accessibility"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Undo" data-cmd="undo"><svg class="lexicon-icon"><use href="#undo"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Redo" data-cmd="redo"><svg class="lexicon-icon"><use href="#redo"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
-            <button class="btn btn--borderless btn--sm" type="button" style="min-width: 120px; justify-content: space-between; font-weight: var(--font-weight-normal);">Styles <svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
-            <div class="picker" id="format-picker" style="min-width: 0;">
-              <button class="btn btn--borderless btn--sm" type="button" id="format-trigger" aria-haspopup="listbox" aria-expanded="false" style="min-width: 130px; justify-content: space-between; font-weight: var(--font-weight-normal);">
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
+            <button class="btn btn--borderless btn--sm cee-toolbar__select cee-toolbar__select--styles" type="button">Styles <svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
+            <div class="picker" id="format-picker">
+              <button class="btn btn--borderless btn--sm cee-toolbar__select cee-toolbar__select--format" type="button" id="format-trigger" aria-haspopup="listbox" aria-expanded="false">
                 <span id="format-text">Normal</span> <svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg>
               </button>
-              <ul class="dropdown" role="listbox" id="format-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 50; min-width: 200px;">
+              <ul class="dropdown cee-menu cee-menu--lg" role="listbox" id="format-menu" hidden>
                 <li><button class="dropdown__item is-active" type="button" role="option" data-block="p"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Normal</button></li>
                 <li><button class="dropdown__item" type="button" role="option" data-block="h1"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Heading 1</button></li>
                 <li><button class="dropdown__item" type="button" role="option" data-block="h2"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Heading 2</button></li>
@@ -182,41 +322,39 @@
                 <li><button class="dropdown__item" type="button" role="option" data-block="pre"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Formatted</button></li>
               </ul>
             </div>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Bold" data-cmd="bold" data-toggle><svg class="lexicon-icon"><use href="#bold"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Italic" data-cmd="italic" data-toggle><svg class="lexicon-icon"><use href="#italic"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Underline" data-cmd="underline" data-toggle><svg class="lexicon-icon"><use href="#underline"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Strikethrough" data-cmd="strikeThrough" data-toggle><svg class="lexicon-icon"><use href="#strikethrough"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
-            <button class="btn btn--borderless btn--sm" type="button" aria-label="Text color" style="padding: 0 var(--spacing-2); gap: var(--spacing-1);"><svg class="lexicon-icon"><use href="#text-color"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
-            <button class="btn btn--borderless btn--sm" type="button" aria-label="Background color" style="padding: 0 var(--spacing-2); gap: var(--spacing-1);"><svg class="lexicon-icon"><use href="#background-color"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
+            <button class="btn btn--borderless btn--sm cee-toolbar__caret" type="button" aria-label="Text color"><svg class="lexicon-icon"><use href="#text-color"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
+            <button class="btn btn--borderless btn--sm cee-toolbar__caret" type="button" aria-label="Background color"><svg class="lexicon-icon"><use href="#background-color"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Remove format" data-cmd="removeFormat"><svg class="lexicon-icon"><use href="#remove-style"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Numbered list" data-cmd="insertOrderedList" data-toggle><svg class="lexicon-icon"><use href="#list-ol"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Bulleted list" data-cmd="insertUnorderedList" data-toggle><svg class="lexicon-icon"><use href="#list-ul"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Decrease indent" data-cmd="outdent"><svg class="lexicon-icon"><use href="#indent-less"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Increase indent" data-cmd="indent"><svg class="lexicon-icon"><use href="#indent-more"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Block quote" id="btn-quote"><svg class="lexicon-icon"><use href="#quote-left"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Link" id="btn-link"><svg class="lexicon-icon"><use href="#link"></use></svg></button>
-            <button class="btn btn--borderless btn--sm" type="button" aria-label="Table" id="btn-table" style="padding: 0 var(--spacing-2); gap: var(--spacing-1);"><svg class="lexicon-icon"><use href="#table"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
+            <button class="btn btn--borderless btn--sm cee-toolbar__caret" type="button" aria-label="Table" id="btn-table"><svg class="lexicon-icon"><use href="#table"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Image" id="btn-image"><svg class="lexicon-icon"><use href="#picture"></use></svg></button>
             <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Video"><svg class="lexicon-icon"><use href="#video"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
-            <button class="btn btn--borderless btn--sm" type="button" aria-label="Alignment" data-cmd="justifyLeft" style="padding: 0 var(--spacing-2); gap: var(--spacing-1);"><svg class="lexicon-icon"><use href="#align-left"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
-            <span aria-hidden="true" data-sep style="width: 1px; height: var(--spacing-7); margin: 0 var(--spacing-1); background: var(--color-secondary-l3);"></span>
-            <button class="btn btn--borderless btn--sm" type="button" id="btn-source" aria-pressed="false" style="font-weight: var(--font-weight-normal);"><svg class="lexicon-icon"><use href="#code"></use></svg>Source</button>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
+            <button class="btn btn--borderless btn--sm cee-toolbar__caret" type="button" aria-label="Alignment" data-cmd="justifyLeft"><svg class="lexicon-icon"><use href="#align-left"></use></svg><svg class="lexicon-icon lexicon-icon-sm"><use href="#angle-down-small"></use></svg></button>
+            <span class="cee-toolbar__sep" aria-hidden="true"></span>
+            <button class="btn btn--borderless btn--sm cee-toolbar__text" type="button" id="btn-source" aria-pressed="false"><svg class="lexicon-icon"><use href="#code"></use></svg>Source</button>
           </div>
 
-          <div style="position: relative;">
-            <div id="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="content-label"
-                 style="min-height: 300px; padding: var(--spacing-6); background: var(--color-light); border: 1px solid var(--color-secondary-l3); border-radius: 0 0 var(--rounded-md) var(--rounded-md); outline: none; font-size: var(--font-size-md); line-height: 1.6; color: var(--color-dark);"></div>
-            <span id="rte-placeholder" aria-hidden="true" style="position: absolute; top: var(--spacing-6); left: var(--spacing-6); pointer-events: none; color: var(--color-dark); opacity: 0.6; font-size: var(--font-size-md); line-height: 1.6;">Start writing content...</span>
-            <textarea id="rte-source" class="input__field input__field--textarea" aria-label="HTML source"
-                      style="display: none; min-height: 300px; font-family: monospace; border-radius: 0 0 var(--rounded-md) var(--rounded-md);"></textarea>
+          <div class="cee-anchor">
+            <div class="cee-rte" id="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="content-label"></div>
+            <span class="cee-rte-placeholder" id="rte-placeholder" aria-hidden="true">Start writing content...</span>
+            <textarea id="rte-source" class="input__field input__field--textarea cee-rte-source" aria-label="HTML source" hidden></textarea>
           </div>
         </div>
       </div>
@@ -225,12 +363,11 @@
   </main>
 
   <!-- ─── Side panel (one view per rail button) ─── -->
-  <aside class="side-panel" id="side-panel" aria-labelledby="sp-title"
-         style="display: none; width: 320px; height: auto; flex: 0 0 auto; box-shadow: none; border-left: 1px solid var(--color-secondary-l3);">
+  <aside class="side-panel cee-panel" id="side-panel" aria-labelledby="sp-title" hidden>
     <header class="side-panel__header">
       <h2 id="sp-title" class="side-panel__title">General</h2>
-      <div style="display: flex; align-items: center; gap: var(--spacing-1);">
-        <button class="btn btn--borderless btn--icon" type="button" id="subscribe" aria-label="Subscribe to comments" aria-pressed="false" style="display: none;">
+      <div class="cee-panel__tools">
+        <button class="btn btn--borderless btn--icon" type="button" id="subscribe" aria-label="Subscribe to comments" aria-pressed="false" hidden>
           <svg class="lexicon-icon"><use href="#bell-off"></use></svg>
         </button>
         <button class="btn btn--borderless btn--icon side-panel__close" type="button" aria-label="Close panel" id="close-panel">
@@ -243,23 +380,17 @@
 
       <!-- General -->
       <div data-view="general">
-        <dl style="margin: 0;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-5); padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-secondary-l3);">
-            <dt style="opacity: 0.7;">Type</dt><dd style="margin: 0;">Basic Web Content</dd>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-5); padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-secondary-l3);">
-            <dt style="opacity: 0.7;">Version</dt><dd style="margin: 0;"><span class="label label--sm label--info" id="version-label">Version 1</span></dd>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-5); padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-secondary-l3);">
-            <dt style="opacity: 0.7;">ID</dt><dd style="margin: 0;">44139</dd>
-          </div>
+        <dl class="cee-props">
+          <div class="cee-props__row"><dt>Type</dt><dd>Basic Web Content</dd></div>
+          <div class="cee-props__row"><dt>Version</dt><dd><span class="label label--sm label--info" id="version-label">Version 1</span></dd></div>
+          <div class="cee-props__row"><dt>ID</dt><dd>44139</dd></div>
         </dl>
       </div>
 
       <!-- Schedule -->
       <div data-view="schedule" hidden>
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-6);">
-          <p style="margin: 0; opacity: 0.7; line-height: 1.5;">Including an expiration date will allow your files to expire automatically and become unpublished.</p>
+        <div class="cee-stack">
+          <p class="cee-hint">Including an expiration date will allow your files to expire automatically and become unpublished.</p>
           <div class="input">
             <label class="input__label" for="f-expire">Expiration Date</label>
             <div class="input-group">
@@ -299,24 +430,24 @@
 
       <!-- Categorization -->
       <div data-view="categorization" hidden>
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-6);">
+        <div class="cee-stack">
           <div data-group>
-            <button class="vert-nav__group-header" type="button" aria-expanded="true" style="width: 100%; padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--color-secondary-l3);">
+            <button class="vert-nav__group-header cee-group__header" type="button" aria-expanded="true">
               Categories
               <svg class="lexicon-icon"><use href="#angle-down-small"></use></svg>
             </button>
-            <div data-group-body style="display: flex; flex-direction: column; gap: var(--spacing-3); padding-top: var(--spacing-4);">
-              <div data-chips style="display: flex; flex-wrap: wrap; gap: var(--spacing-2);"></div>
+            <div class="cee-group__body" data-group-body>
+              <div class="cee-chips" data-chips></div>
               <input class="input__field" type="text" placeholder="Add Category" aria-label="Add category" data-chip-input="categories">
             </div>
           </div>
           <div data-group>
-            <button class="vert-nav__group-header" type="button" aria-expanded="true" style="width: 100%; padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--color-secondary-l3);">
+            <button class="vert-nav__group-header cee-group__header" type="button" aria-expanded="true">
               Tags
               <svg class="lexicon-icon"><use href="#angle-down-small"></use></svg>
             </button>
-            <div data-group-body style="display: flex; flex-direction: column; gap: var(--spacing-3); padding-top: var(--spacing-4);">
-              <div data-chips style="display: flex; flex-wrap: wrap; gap: var(--spacing-2);"></div>
+            <div class="cee-group__body" data-group-body>
+              <div class="cee-chips" data-chips></div>
               <input class="input__field" type="text" placeholder="Add Tag" aria-label="Add tag" data-chip-input="tag">
             </div>
           </div>
@@ -325,32 +456,32 @@
 
       <!-- Comments -->
       <div data-view="comments" hidden>
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-5);">
+        <div class="cee-stack cee-stack--md">
           <div class="input">
             <label class="input__label" for="f-comment">Add Comment</label>
             <textarea id="f-comment" class="input__field input__field--textarea" placeholder="Type your comment here."></textarea>
           </div>
-          <div style="display: flex; gap: var(--spacing-3);">
+          <div class="cee-actions">
             <button class="btn btn--primary btn--sm" type="button" id="comment-save">Save</button>
             <button class="btn btn--borderless btn--sm" type="button" id="comment-cancel">Cancel</button>
           </div>
-          <ul id="comment-list" style="list-style: none; margin: 0 calc(-1 * var(--spacing-7)); padding: 0;"></ul>
+          <ul class="cee-comments" id="comment-list"></ul>
         </div>
       </div>
 
       <!-- Projects -->
       <div data-view="projects" hidden>
-        <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
-          <div style="position: relative;">
+        <div class="cee-stack cee-stack--sm">
+          <div class="cee-anchor">
             <input id="f-project" class="input__field" type="text" placeholder="Search or select a project." aria-label="Search or select a project" autocomplete="off">
-            <ul class="dropdown" id="project-menu" role="listbox" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; right: 0; min-width: 0; z-index: 50;">
+            <ul class="dropdown cee-menu cee-menu--fill" id="project-menu" role="listbox" hidden>
               <li><button class="dropdown__item" type="button" role="option">Spring Campaign 2027</button></li>
               <li><button class="dropdown__item" type="button" role="option">Website Redesign</button></li>
               <li><button class="dropdown__item" type="button" role="option">Product Catalog Refresh</button></li>
               <li><button class="dropdown__item" type="button" role="option">Q2 Newsletter</button></li>
             </ul>
           </div>
-          <div id="project-chosen" style="display: flex; flex-wrap: wrap; gap: var(--spacing-2);"></div>
+          <div class="cee-chips" id="project-chosen"></div>
         </div>
       </div>
 
@@ -358,8 +489,7 @@
   </aside>
 
   <!-- ─── Icon rail ─── -->
-  <nav class="vert-bar" aria-label="Content panels"
-       style="flex: 0 0 auto; border: 0; border-left: 1px solid var(--color-secondary-l3); border-radius: 0; padding-top: var(--spacing-3);">
+  <nav class="vert-bar cee-rail" aria-label="Content panels">
     <ul class="vert-bar__cluster">
       <li><button class="vert-bar__btn" type="button" data-open="general" aria-label="General" title="General"><svg class="lexicon-icon"><use href="#info-circle"></use></svg></button></li>
       <li><button class="vert-bar__btn" type="button" data-open="schedule" aria-label="Schedule" title="Schedule"><svg class="lexicon-icon"><use href="#date-time"></use></svg></button></li>
@@ -370,57 +500,56 @@
   </nav>
 
   <!-- ─── Preview panel ─── -->
-  <aside class="side-panel" id="preview-panel" aria-labelledby="pv-title"
-         style="display: none; width: 50%; height: auto; flex: 0 0 auto; box-shadow: none; border-left: 1px solid var(--color-secondary-l3);">
+  <aside class="side-panel cee-panel cee-panel--preview" id="preview-panel" aria-labelledby="pv-title" hidden>
     <header class="side-panel__header">
-      <h2 id="pv-title" class="side-panel__title" style="display: flex; align-items: center; gap: var(--spacing-3);">
+      <h2 id="pv-title" class="side-panel__title cee-preview-title">
         <span><span id="pv-name">new basic web content</span> Preview</span>
-        <svg class="lexicon-icon" style="color: var(--color-secondary);" aria-label="Preview shows the last saved version"><title>Preview shows the last saved version</title><use href="#question-circle"></use></svg>
+        <svg class="lexicon-icon cee-help-icon" aria-label="Preview shows the last saved version"><title>Preview shows the last saved version</title><use href="#question-circle"></use></svg>
       </h2>
       <button class="btn btn--borderless btn--icon side-panel__close" type="button" aria-label="Close preview" id="close-preview">
         <svg class="lexicon-icon"><use href="#times"></use></svg>
       </button>
     </header>
-    <div style="display: flex; align-items: center; gap: var(--spacing-5); padding: var(--spacing-5) var(--spacing-7); border-bottom: 1px solid var(--color-secondary-l3);">
-      <span style="font-weight: var(--font-weight-bold);" id="channel-label">Channel</span>
+    <div class="cee-channel-bar">
+      <span class="cee-channel-bar__label" id="channel-label">Channel</span>
       <div class="picker" id="channel-picker">
-        <button class="btn btn--secondary btn--sm picker__trigger" type="button" id="channel-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="channel-label channel-text" style="font-size: var(--font-size-base); font-weight: var(--font-weight-normal);">
+        <button class="btn btn--secondary btn--sm picker__trigger cee-channel-trigger" type="button" id="channel-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="channel-label channel-text">
           <span class="picker__trigger-text" id="channel-text">Select Channel</span>
           <svg class="lexicon-icon lexicon-icon-sm"><use href="#caret-double"></use></svg>
         </button>
-        <ul class="dropdown" role="listbox" id="channel-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 50; min-width: 200px;">
+        <ul class="dropdown cee-menu cee-menu--lg" role="listbox" id="channel-menu" hidden>
           <li><button class="dropdown__item" type="button" role="option" data-channel="web"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Website</button></li>
           <li><button class="dropdown__item" type="button" role="option" data-channel="mobile"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Mobile App</button></li>
           <li><button class="dropdown__item" type="button" role="option" data-channel="email"><svg class="lexicon-icon dropdown__item-icon"><use href="#check-small"></use></svg>Email Newsletter</button></li>
         </ul>
       </div>
     </div>
-    <div class="side-panel__body" id="preview-body" style="display: flex; align-items: center; justify-content: center; background: var(--color-white);">
+    <div class="side-panel__body cee-preview-body" id="preview-body">
       <div class="empty-state empty-state--sm" id="preview-empty">
         <!-- Illustration: three content documents (text · image · layout) -->
-        <svg width="128" height="70" viewBox="0 0 200 110" aria-hidden="true" focusable="false">
+        <svg class="cee-illus" viewBox="0 0 200 110" aria-hidden="true" focusable="false">
           <g transform="rotate(-18 52 66)">
-            <rect x="22" y="28" width="60" height="76" rx="6" style="fill: var(--color-primary-l1);"/>
-            <rect x="32" y="52" width="36" height="4" rx="2" style="fill: var(--color-white);"/>
-            <rect x="32" y="62" width="40" height="4" rx="2" style="fill: var(--color-white);"/>
-            <rect x="32" y="72" width="24" height="4" rx="2" style="fill: var(--color-white);"/>
+            <rect class="cee-illus__back" x="22" y="28" width="60" height="76" rx="6"/>
+            <rect class="cee-illus__detail" x="32" y="52" width="36" height="4" rx="2"/>
+            <rect class="cee-illus__detail" x="32" y="62" width="40" height="4" rx="2"/>
+            <rect class="cee-illus__detail" x="32" y="72" width="24" height="4" rx="2"/>
           </g>
           <g transform="rotate(18 148 66)">
-            <rect x="118" y="28" width="60" height="76" rx="6" style="fill: var(--color-primary-l1);"/>
-            <rect x="130" y="50" width="16" height="28" rx="2" style="fill: var(--color-white);"/>
-            <rect x="150" y="50" width="16" height="12" rx="2" style="fill: var(--color-white);"/>
-            <rect x="150" y="66" width="16" height="12" rx="2" style="fill: var(--color-white);"/>
+            <rect class="cee-illus__back" x="118" y="28" width="60" height="76" rx="6"/>
+            <rect class="cee-illus__detail" x="130" y="50" width="16" height="28" rx="2"/>
+            <rect class="cee-illus__detail" x="150" y="50" width="16" height="12" rx="2"/>
+            <rect class="cee-illus__detail" x="150" y="66" width="16" height="12" rx="2"/>
           </g>
-          <path d="M68 4 H120 L138 22 V100 A6 6 0 0 1 132 106 H68 A6 6 0 0 1 62 100 V10 A6 6 0 0 1 68 4 Z" style="fill: var(--color-primary);"/>
-          <circle cx="86" cy="54" r="5" style="fill: var(--color-white);"/>
-          <path d="M74 86 L92 64 L101 75 L112 61 L128 86 Z" style="fill: var(--color-white);"/>
+          <path class="cee-illus__front" d="M68 4 H120 L138 22 V100 A6 6 0 0 1 132 106 H68 A6 6 0 0 1 62 100 V10 A6 6 0 0 1 68 4 Z"/>
+          <circle class="cee-illus__detail" cx="86" cy="54" r="5"/>
+          <path class="cee-illus__detail" d="M74 86 L92 64 L101 75 L112 61 L128 86 Z"/>
         </svg>
         <h3 class="empty-state__title">Nothing to Show Yet</h3>
-        <p class="empty-state__text" style="max-width: 300px;">Select a channel and save as draft or publish to see your changes here.</p>
+        <p class="empty-state__text cee-empty-text">Select a channel and save as draft or publish to see your changes here.</p>
       </div>
-      <div id="preview-frame" style="display: none; width: 100%; height: 100%; box-sizing: border-box; padding: var(--spacing-7); background: var(--color-light); overflow: auto;">
-        <article id="preview-doc" style="margin: 0 auto; background: var(--color-white); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); padding: var(--spacing-8); line-height: 1.6;">
-          <h1 id="preview-h" style="margin: 0 0 var(--spacing-5); font-size: var(--font-size-2xl);"></h1>
+      <div class="cee-preview-frame" id="preview-frame" hidden>
+        <article class="cee-preview-doc" id="preview-doc">
+          <h1 class="cee-preview-h" id="preview-h"></h1>
           <div id="preview-content"></div>
         </article>
       </div>
@@ -430,25 +559,25 @@
 </div>
 
 <!-- ─── Schedule Publication modal ─── -->
-<div class="modal-overlay" id="schedule-modal" style="display: none;">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sm-title" style="max-width: 480px;">
+<div class="modal-overlay" id="schedule-modal" hidden>
+  <div class="modal cee-modal" role="dialog" aria-modal="true" aria-labelledby="sm-title">
     <header class="modal__header">
       <h2 class="modal__title" id="sm-title">Schedule Publication</h2>
       <button class="btn btn--borderless btn--sm btn--icon modal__close" type="button" aria-label="Close" data-close-modal>
         <svg class="lexicon-icon"><use href="#times"></use></svg>
       </button>
     </header>
-    <div class="modal__body" style="display: flex; flex-direction: column; gap: var(--spacing-5);">
-      <p style="margin: 0;">Choose when this content goes live. It stays a draft until then.</p>
+    <div class="modal__body cee-modal__body">
+      <p>Choose when this content goes live. It stays a draft until then.</p>
       <div class="input" id="sched-field">
         <label class="input__label" for="f-sched">Publication Date <span class="input__required">*</span></label>
         <div class="input-group">
-              <input id="f-sched" class="input__field" type="text" placeholder="MM/DD/YYYY --:-- --" readonly data-datepicker>
-              <button class="input-group__addon btn btn--borderless btn--icon" type="button" aria-label="Open calendar" data-datepicker-btn="f-sched">
-                <svg class="lexicon-icon"><use href="#calendar"></use></svg>
-              </button>
-            </div>
-        <span class="input__feedback" id="sched-error" style="display: none;">
+          <input id="f-sched" class="input__field" type="text" placeholder="MM/DD/YYYY --:-- --" readonly data-datepicker>
+          <button class="input-group__addon btn btn--borderless btn--icon" type="button" aria-label="Open calendar" data-datepicker-btn="f-sched">
+            <svg class="lexicon-icon"><use href="#calendar"></use></svg>
+          </button>
+        </div>
+        <span class="input__feedback" id="sched-error" hidden>
           <svg class="lexicon-icon"><use href="#exclamation-full"></use></svg>
           <span>Choose a date in the future.</span>
         </span>
@@ -462,21 +591,21 @@
 </div>
 
 <!-- ─── Date picker panel (shared, positioned under the active field) ─── -->
-<div class="date-picker-panel" id="dp" role="dialog" aria-label="Choose date" style="display: none; position: fixed; z-index: 1100;">
+<div class="date-picker-panel cee-dp" id="dp" role="dialog" aria-label="Choose date" hidden>
   <div class="date-picker-panel__header">
     <div class="date-picker-panel__nav">
-      <div style="position: relative;" id="dp-month-wrap">
+      <div class="cee-anchor" id="dp-month-wrap">
         <button class="btn btn--borderless btn--sm" type="button" id="dp-month-btn" aria-haspopup="listbox" aria-expanded="false"><span id="dp-month-text">December</span> <svg class="lexicon-icon"><use href="#caret-double-l"></use></svg></button>
-        <ul class="dropdown" role="listbox" id="dp-month-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 10; min-width: 160px; max-height: 240px; overflow-y: auto;"></ul>
+        <ul class="dropdown cee-menu cee-menu--md cee-menu--scroll" role="listbox" id="dp-month-menu" hidden></ul>
       </div>
-      <div style="position: relative;" id="dp-year-wrap">
+      <div class="cee-anchor" id="dp-year-wrap">
         <button class="btn btn--borderless btn--sm" type="button" id="dp-year-btn" aria-haspopup="listbox" aria-expanded="false"><span id="dp-year-text">2026</span> <svg class="lexicon-icon"><use href="#caret-double-l"></use></svg></button>
-        <ul class="dropdown" role="listbox" id="dp-year-menu" style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); left: 0; z-index: 10; min-width: 120px; max-height: 240px; overflow-y: auto;"></ul>
+        <ul class="dropdown cee-menu cee-menu--sm cee-menu--scroll" role="listbox" id="dp-year-menu" hidden></ul>
       </div>
     </div>
     <div class="date-picker-panel__actions">
       <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Previous month" id="dp-prev"><svg class="lexicon-icon"><use href="#angle-left"></use></svg></button>
-      <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Go to today" id="dp-today"><svg class="lexicon-icon" style="width: var(--spacing-3); height: var(--spacing-3);"><use href="#circle"></use></svg></button>
+      <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Go to today" id="dp-today"><svg class="lexicon-icon cee-dp-dot"><use href="#circle"></use></svg></button>
       <button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Next month" id="dp-next"><svg class="lexicon-icon"><use href="#angle-right"></use></svg></button>
     </div>
   </div>
@@ -486,13 +615,13 @@
   <div class="date-picker-panel__grid" id="dp-grid" role="grid"></div>
   <div class="date-picker-panel__time">
     <svg class="lexicon-icon"><use href="#time"></use></svg>
-    <input class="date-picker-panel__time-input" type="time" id="dp-time" aria-label="Time" style="flex: 1 1 auto; width: auto;">
+    <input class="date-picker-panel__time-input cee-dp-time" type="time" id="dp-time" aria-label="Time">
     <span class="date-picker-panel__time-tz">(UTC)</span>
   </div>
 </div>
 
 <!-- Toast -->
-<div class="alert alert--toast alert--success" id="toast" style="display: none; position: fixed; right: var(--spacing-9); bottom: var(--spacing-7); z-index: 100;">
+<div class="alert alert--toast alert--success cee-toast" id="toast" hidden>
   <div class="alert__content">
     <svg class="lexicon-icon"><use href="#check-circle-full"></use></svg>
     <p class="alert__text" id="toast-text"><strong>Success:</strong> Draft saved.</p>
@@ -505,50 +634,28 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var show = function (el, on) { el.style.display = on ? '' : 'none'; };
+  var show = function (el, on) { el.hidden = !on; };
 
   /* ── Title: italic placeholder + required state. Header title and friendly URL stay fixed. ── */
   var title = $('f-title');
-  /* Error: the bare title turns into a boxed field (danger fill + border) */
-  var wrap = $('title-wrap'), titleError = false;
-  function paintTitle() {
-    var focused = document.activeElement === title;
-    if (titleError) {
-      wrap.style.border = '1px solid var(--color-danger-l1)';
-      wrap.style.background = 'var(--color-danger-l2)';
-      wrap.style.borderRadius = 'var(--rounded-md)';
-      wrap.style.padding = '0 var(--spacing-4)';
-      wrap.style.boxShadow = focused ? 'var(--focus-ring)' : 'none';
-    } else {
-      wrap.style.border = '0';
-      wrap.style.borderLeft = '2px solid ' + (focused ? 'var(--color-primary)' : 'var(--color-secondary-l2)');
-      wrap.style.background = 'transparent';
-      wrap.style.borderRadius = '0';
-      wrap.style.padding = '0 0 0 var(--spacing-5)';
-      wrap.style.boxShadow = 'none';
-    }
-  }
+  /* Error: the bare title turns into a boxed field (danger fill + border), see .cee-title-wrap.is-error */
   function setTitleError(on) {
-    titleError = on;
     show($('title-error'), on);
     $('title-field').classList.toggle('input--danger', on);
+    $('title-wrap').classList.toggle('is-error', on);
     title.setAttribute('aria-invalid', String(on));
-    paintTitle();
   }
   title.addEventListener('input', function () {
     var t = title.value.trim();
-    title.style.fontStyle = t ? 'normal' : 'italic';
     if (t) setTitleError(false);
     $('pv-name').textContent = t || 'new basic web content';
   });
-  title.addEventListener('focus', paintTitle);
-  title.addEventListener('blur', paintTitle);
   title.setAttribute('aria-describedby', 'title-error');
 
   /* ── Generic dropdown helper ── */
   function dropdown(trigger, menu, wrap) {
     function set(open) { show(menu, open); if (trigger) trigger.setAttribute('aria-expanded', String(open)); }
-    if (trigger) trigger.addEventListener('click', function (e) { e.stopPropagation(); set(menu.style.display === 'none'); });
+    if (trigger) trigger.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); });
     document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) set(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
     return set;
@@ -595,7 +702,7 @@
     if (s) exec('insertImage', s);
   });
   $('btn-table').addEventListener('click', function () {
-    exec('insertHTML', '<table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%;"><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table><p><br></p>');
+    exec('insertHTML', '<table><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table><p><br></p>');
   });
 
   var setFormat = dropdown($('format-trigger'), $('format-menu'), $('format-picker'));
@@ -611,7 +718,7 @@
   });
 
   $('btn-source').addEventListener('click', function () {
-    var on = src.style.display === 'none';
+    var on = src.hidden;
     if (on) { src.value = rte.innerHTML; } else { rte.innerHTML = src.value; syncPlaceholder(); }
     show(src, on); show(rte, !on); if (on) show($('rte-placeholder'), false);
     this.classList.toggle('is-active', on);
@@ -625,20 +732,18 @@
      makes room smoothly. */
   var SLIDE_MS = 480, SLIDE_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
   var REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Full width comes from the stylesheet (--cee-panel-w, or 50% for the preview) */
+  function cssWidth(panel) { return function () { return parseFloat(getComputedStyle(panel).width); }; }
   function slide(panel, open, fullWidth) {
-    var isOpen = panel.style.display !== 'none' && panel.dataset.closing !== 'true';
+    var isOpen = !panel.hidden && panel.dataset.closing !== 'true';
     if (open === isOpen) return;
     var from = open ? 0 : fullWidth();
     if (panel._anim) { from = panel.getBoundingClientRect().width; panel._anim.cancel(); panel._anim = null; }
     var kids = Array.prototype.slice.call(panel.children);
+    /* While sliding, children keep the final width (measured at run time) so they move instead of reflowing */
     function pin(w) {
-      panel.style.overflow = w ? 'hidden' : '';
-      panel.style.alignItems = w ? 'flex-start' : '';
-      kids.forEach(function (k) {
-        k.style.width = w ? w + 'px' : '';
-        k.style.minWidth = w ? w + 'px' : '';
-        k.style.boxSizing = w ? 'border-box' : '';
-      });
+      panel.classList.toggle('is-sliding', !!w);
+      kids.forEach(function (k) { k.style.width = k.style.minWidth = w ? w + 'px' : ''; });
     }
     panel.dataset.closing = String(!open);
     show(panel, true);
@@ -661,7 +766,7 @@
   function openView(name) {
     current = name;
     if (name) setPreview(false);
-    slide($('side-panel'), !!name, function () { return 320; });
+    slide($('side-panel'), !!name, cssWidth($('side-panel')));
     document.querySelectorAll('.vert-bar__btn').forEach(function (b) {
       var on = b.dataset.open === name;
       b.classList.toggle('is-active', on);
@@ -735,9 +840,10 @@
   }
   function placePicker() {
     var r = dpField.parentElement.getBoundingClientRect(), w = dp.offsetWidth, h = dp.offsetHeight;
-    var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
-    var top = r.bottom + 8;
-    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    var g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing-3')) || 0;
+    var left = Math.max(g, Math.min(r.right - w, window.innerWidth - w - g));
+    var top = r.bottom + g;
+    if (top + h > window.innerHeight - g) top = Math.max(g, r.top - h - g);
     dp.style.left = left + 'px'; dp.style.top = top + 'px';
   }
   function openPicker(field) {
@@ -781,13 +887,13 @@
   }
   $('dp-month-btn').addEventListener('click', function (e) {
     e.stopPropagation(); show($('dp-year-menu'), false);
-    var m = $('dp-month-menu'), open = m.style.display === 'none';
+    var m = $('dp-month-menu'), open = m.hidden;
     fillMenu(m, MONTHS.map(function (t, i) { return { t: t, v: i }; }), view.getMonth(), function (v) { view.setMonth(v); });
     show(m, open); this.setAttribute('aria-expanded', String(open));
   });
   $('dp-year-btn').addEventListener('click', function (e) {
     e.stopPropagation(); show($('dp-month-menu'), false);
-    var m = $('dp-year-menu'), open = m.style.display === 'none', y0 = new Date().getFullYear(), ys = [];
+    var m = $('dp-year-menu'), open = m.hidden, y0 = new Date().getFullYear(), ys = [];
     for (var y = y0 - 2; y <= y0 + 10; y++) ys.push({ t: String(y), v: y });
     fillMenu(m, ys, view.getFullYear(), function (v) { view.setFullYear(v); });
     show(m, open); this.setAttribute('aria-expanded', String(open));
@@ -797,10 +903,10 @@
     if (!$('dp-year-wrap').contains(e.target)) show($('dp-year-menu'), false);
   });
   document.addEventListener('mousedown', function (e) {
-    if (dp.style.display === 'none') return;
+    if (dp.hidden) return;
     if (!dp.contains(e.target) && !(dpField && dpField.parentElement.contains(e.target))) closePicker();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dp.style.display !== 'none') { var f = dpField; closePicker(); if (f) f.focus(); e.stopPropagation(); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dp.hidden) { var f = dpField; closePicker(); if (f) f.focus(); e.stopPropagation(); } }, true);
   window.addEventListener('resize', function () { if (dpField) placePicker(); });
   document.querySelectorAll('.side-panel__body, .modal__body').forEach(function (el) {
     el.addEventListener('scroll', function () { if (dpField) placePicker(); });
@@ -808,13 +914,11 @@
 
   /* Categorization: collapsible groups + chips on Enter */
   document.querySelectorAll('[data-group]').forEach(function (g) {
-    var h = g.querySelector('.vert-nav__group-header'), body = g.querySelector('[data-group-body]'), chev = h.querySelector('svg');
-    chev.style.transition = 'transform 150ms ease';
+    var h = g.querySelector('.vert-nav__group-header'), body = g.querySelector('[data-group-body]');
     h.addEventListener('click', function () {
       var open = h.getAttribute('aria-expanded') !== 'true';
       h.setAttribute('aria-expanded', String(open));
-      body.style.display = open ? 'flex' : 'none';
-      chev.style.transform = open ? '' : 'rotate(-90deg)';
+      body.hidden = !open;
     });
   });
   function chip(container, text, icon) {
@@ -839,6 +943,7 @@
   $('subscribe').addEventListener('click', function () {
     var on = this.getAttribute('aria-pressed') !== 'true';
     this.setAttribute('aria-pressed', String(on));
+    this.classList.toggle('is-active', on);
     this.setAttribute('aria-label', on ? 'Unsubscribe from comments' : 'Subscribe to comments');
     this.querySelector('use').setAttribute('href', on ? '#bell-on' : '#bell-off');
   });
@@ -858,38 +963,36 @@
 
   function commentCard(text, nested) {
     var li = document.createElement('li');
-    li.style.cssText = nested
-      ? 'padding: var(--spacing-5) 0 0 var(--spacing-8);'
-      : 'padding: var(--spacing-6) var(--spacing-7); border-top: 1px solid var(--color-secondary-l3);';
+    li.className = nested ? 'cee-comment cee-comment--reply' : 'cee-comment';
     li.innerHTML =
-      '<div style="display: flex; align-items: flex-start; gap: var(--spacing-5);">' +
-        '<span class="sticker sticker--circle sticker--lg" style="background: var(--color-white); border: 1px solid var(--color-secondary-l3); color: var(--color-dark);"><svg class="lexicon-icon"><use href="#user"></use></svg></span>' +
-        '<div style="flex: 1 1 auto; min-width: 0;">' +
-          '<div style="font-weight: var(--font-weight-bold);">Laura Martín</div>' +
-          '<div style="opacity: 0.6; font-size: var(--font-size-base);" data-posted="' + Date.now() + '">0 Seconds Ago</div>' +
+      '<div class="cee-comment__head">' +
+        '<span class="sticker sticker--circle sticker--lg cee-comment__avatar"><svg class="lexicon-icon"><use href="#user"></use></svg></span>' +
+        '<div class="cee-comment__who">' +
+          '<div class="cee-comment__name">Laura Martín</div>' +
+          '<div class="cee-comment__time" data-posted="' + Date.now() + '">0 Seconds Ago</div>' +
         '</div>' +
-        '<div style="position: relative;" data-menu-wrap>' +
+        '<div class="cee-anchor" data-menu-wrap>' +
           '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Comment actions" aria-haspopup="menu" aria-expanded="false" data-menu-btn><svg class="lexicon-icon"><use href="#ellipsis-v"></use></svg></button>' +
-          '<ul class="dropdown" role="menu" data-menu style="display: none; position: absolute; top: calc(100% + var(--spacing-2)); right: 0; min-width: 160px; z-index: 50;">' +
+          '<ul class="dropdown cee-menu cee-menu--end cee-menu--md" role="menu" data-menu hidden>' +
             '<li><button class="dropdown__item" type="button" role="menuitem" data-edit>Edit</button></li>' +
             '<li><button class="dropdown__item" type="button" role="menuitem" data-delete>Delete</button></li>' +
           '</ul>' +
         '</div>' +
       '</div>' +
-      '<p data-text style="margin: var(--spacing-5) 0 var(--spacing-4); white-space: pre-wrap; overflow-wrap: anywhere;"></p>' +
-      '<div style="display: flex; align-items: center; gap: var(--spacing-3);">' +
-        (nested ? '' : '<button class="btn btn--borderless btn--sm" type="button" data-reply style="font-size: var(--font-size-base);">Reply</button>') +
-        '<button class="btn btn--borderless btn--sm" type="button" aria-pressed="false" aria-label="Like" data-vote="up" style="font-size: var(--font-size-base);"><svg class="lexicon-icon"><use href="#thumbs-up"></use></svg><span data-count>0</span></button>' +
-        '<button class="btn btn--borderless btn--sm" type="button" aria-pressed="false" aria-label="Dislike" data-vote="down" style="font-size: var(--font-size-base);"><svg class="lexicon-icon"><use href="#thumbs-down"></use></svg><span data-count>0</span></button>' +
+      '<p class="cee-comment__text" data-text></p>' +
+      '<div class="cee-actions">' +
+        (nested ? '' : '<button class="btn btn--borderless btn--sm" type="button" data-reply>Reply</button>') +
+        '<button class="btn btn--borderless btn--sm" type="button" aria-pressed="false" aria-label="Like" data-vote="up"><svg class="lexicon-icon"><use href="#thumbs-up"></use></svg><span data-count>0</span></button>' +
+        '<button class="btn btn--borderless btn--sm" type="button" aria-pressed="false" aria-label="Dislike" data-vote="down"><svg class="lexicon-icon"><use href="#thumbs-down"></use></svg><span data-count>0</span></button>' +
       '</div>' +
-      '<div data-reply-box style="display: none; margin-top: var(--spacing-4);">' +
+      '<div class="cee-comment__reply" data-reply-box hidden>' +
         '<textarea class="input__field input__field--textarea" aria-label="Reply" placeholder="Type your reply here."></textarea>' +
-        '<div style="display: flex; gap: var(--spacing-3); margin-top: var(--spacing-3);">' +
+        '<div class="cee-actions">' +
           '<button class="btn btn--primary btn--sm" type="button" data-reply-save>Reply</button>' +
           '<button class="btn btn--borderless btn--sm" type="button" data-reply-cancel>Cancel</button>' +
         '</div>' +
       '</div>' +
-      '<ul data-replies style="list-style: none; margin: 0; padding: 0;"></ul>';
+      '<ul class="cee-comment__replies" data-replies></ul>';
     var q = function (sel) { return li.querySelector(sel); };
     q('[data-text]').textContent = text;
 
@@ -901,6 +1004,7 @@
           var was = btn.getAttribute('aria-pressed') === 'true';
           if (was === on) return;
           btn.setAttribute('aria-pressed', String(on));
+          btn.classList.toggle('is-active', on);
           btn.querySelector('use').setAttribute('href', '#thumbs-' + btn.dataset.vote + (on ? '-full' : ''));
           var c = btn.querySelector('[data-count]'); c.textContent = +c.textContent + (on ? 1 : -1);
         }
@@ -913,7 +1017,7 @@
     /* Menu: Edit / Delete */
     var mBtn = q('[data-menu-btn]'), menu = q('[data-menu]');
     function setMenu(open) { show(menu, open); mBtn.setAttribute('aria-expanded', String(open)); }
-    mBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(menu.style.display === 'none'); });
+    mBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(menu.hidden); });
     document.addEventListener('click', function (e) { if (!q('[data-menu-wrap]').contains(e.target)) setMenu(false); });
     q('[data-delete]').addEventListener('click', function () { li.remove(); });
     q('[data-edit]').addEventListener('click', function () {
@@ -922,7 +1026,7 @@
       ta.className = 'input__field input__field--textarea';
       ta.setAttribute('aria-label', 'Edit comment');
       ta.value = p.textContent;
-      ta.style.margin = 'var(--spacing-5) 0 var(--spacing-4)';
+      ta.classList.add('cee-comment__text');
       p.replaceWith(ta); ta.focus();
       function done() { p.textContent = ta.value.trim() || p.textContent; ta.replaceWith(p); }
       ta.addEventListener('blur', done);
@@ -957,7 +1061,7 @@
     var q = pIn.value.toLowerCase(), any = false;
     pMenu.querySelectorAll('li').forEach(function (li) {
       var m = li.textContent.toLowerCase().indexOf(q) > -1;
-      li.style.display = m ? '' : 'none'; any = any || m;
+      li.hidden = !m; any = any || m;
     });
     setProj(any);
   }
@@ -979,22 +1083,22 @@
     var ready = channel && saved;
     show($('preview-empty'), !ready);
     show($('preview-frame'), ready);
-    $('preview-body').style.padding = ready ? '0' : '';
+    $('preview-body').classList.toggle('is-ready', !!ready);
     if (!ready) {
       $('preview-empty').querySelector('.empty-state__text').textContent = !channel
         ? 'Select a channel and save as draft or publish to see your changes here.'
         : 'Save as draft or publish to see your changes here.';
       return;
     }
-    $('preview-doc').style.maxWidth = { web: '100%', mobile: '375px', email: '600px' }[channel];
+    $('preview-doc').dataset.channel = channel;
     $('preview-h').textContent = savedTitle;
-    $('preview-content').innerHTML = savedHtml || '<p style="opacity: 0.6;">No content yet.</p>';
+    $('preview-content').innerHTML = savedHtml || '<p class="cee-muted">No content yet.</p>';
   }
   var savedTitle = '', savedHtml = '';
   function snapshot() {
     saved = true;
     savedTitle = title.value.trim();
-    savedHtml = src.style.display === 'none' ? rte.innerHTML : src.value;
+    savedHtml = src.hidden ? rte.innerHTML : src.value;
     renderPreview();
   }
   /* Preview slides in from the right: the panel grows from 0 to 50% (so the form
@@ -1004,10 +1108,10 @@
     $('preview-btn').setAttribute('aria-pressed', String(open));
     $('preview-btn').classList.toggle('is-active', open);
     if (open) { openView(null); renderPreview(); }
-    slide(panel, open, function () { return panel.parentElement.getBoundingClientRect().width * 0.5; });
+    slide(panel, open, cssWidth(panel));
   }
   $('preview-btn').addEventListener('click', function () {
-    setPreview($('preview-panel').style.display === 'none');
+    setPreview($('preview-panel').hidden);
   });
   $('close-preview').addEventListener('click', function () { setPreview(false); });
   var setChannelMenu = dropdown($('channel-trigger'), $('channel-menu'), $('channel-picker'));
@@ -1024,12 +1128,7 @@
 
   /* ── Publish options menu ── */
   var setPubMenu = dropdown($('publish-options-btn'), $('publish-menu'), $('publish-options'));
-  /* Arrow stays darker while its menu is open; tooltip hides */
-  new MutationObserver(function () {
-    var open = $('publish-menu').style.display !== 'none';
-    $('publish-options-btn').style.background = open ? 'var(--color-primary-d1)' : '';
-    $('publish-options-tip').style.opacity = open ? '0' : '';
-  }).observe($('publish-menu'), { attributes: true, attributeFilter: ['style'] });
+  /* While its menu is open the arrow stays darker and its tooltip hides (.cee-split-caret) */
 
   /* ── Schedule Publication modal ── */
   function setModal(open) {
@@ -1037,7 +1136,6 @@
     if (!open) closePicker();
     if (open) {
       setPubMenu(false);
-      $('publish-options-tip').style.opacity = '';
       show($('sched-error'), false);
       $('sched-field').classList.remove('input--danger');
       $('f-sched').focus();
@@ -1048,7 +1146,7 @@
   $('schedule-publication').addEventListener('click', function () { setModal(true); });
   document.querySelectorAll('[data-close-modal]').forEach(function (b) { b.addEventListener('click', function () { setModal(false); }); });
   $('schedule-modal').addEventListener('click', function (e) { if (e.target === this) setModal(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('schedule-modal').style.display !== 'none') setModal(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('schedule-modal').hidden) setModal(false); });
   $('sched-confirm').addEventListener('click', function () {
     var v = $('f-sched').dataset.value;
     var bad = !v || new Date(v) <= new Date();

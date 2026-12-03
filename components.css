@@ -100,9 +100,8 @@
 }
 .btn--borderless:hover  { background: var(--color-light); }
 .btn--borderless:active { background: var(--color-light-d1); }
-/* Pressed / toggled state (toolbar toggles, panel triggers) */
-.btn--borderless.is-active,
-.btn--borderless[aria-pressed="true"] { background: var(--color-light-d1); color: var(--color-dark); }
+/* Pressed / toggled state (toolbar toggles, panel triggers): set .is-active from JS */
+.btn--borderless.is-active { background: var(--color-light-d1); color: var(--color-dark); }
 
 .btn--link {
   background: transparent;
