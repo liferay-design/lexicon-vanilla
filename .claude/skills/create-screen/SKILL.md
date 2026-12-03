@@ -153,12 +153,17 @@ In Light HC and Dark HC, the secondary colour scale collapses to a flat tone. So
 
 ### Imagery
 
-For decorative illustrations (empty states, hero areas), the kit ships three SVGs under `illustrations/`:
-- `illustrations/illustration-satellite.svg`
-- `illustrations/illustration-spaceship.svg`
-- `illustrations/illustration-telescope.svg`
+For empty states, use the animated illustration set (Diego Alonso's, gallery in [illustration.html](../../prototypes/illustration.html)). Add `<script src="../illustrations.js"></script>` after `icons.js`, then drop a placeholder in the media slot:
 
-Reference them from a prototype as `<img src="../illustrations/illustration-spaceship.svg" alt="">`. **Do not** ask for new bespoke illustrations — they don't exist in the repo and you can't generate them.
+```html
+<div class="empty-state__media">
+  <svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg>
+</div>
+```
+
+Names: `rocket`, `satellite`, `telescope`, `pagebuilder`, `contenttypes`, `toolbar-canvas`, `discovery`, `document`, `audience`, `workflow`, `toolbar-list`, `action-toolbar` (blue) and `ai-burst`, `knowledge-graph`, `ai-chat`, `ai-workflow`, `ai-prompt` (purple, AI Hub). They follow the skin and respect reduced motion. For markup added after load, call `LexiconIllustrations.render(container)`.
+
+The older static SVGs under `illustrations/` (`illustration-satellite.svg`, `illustration-spaceship.svg`, `illustration-telescope.svg`) still work as `<img src="../illustrations/…" alt="">` but use fixed colours. **Do not** ask for new bespoke illustrations — they don't exist in the repo and you can't generate them.
 
 For avatars / product images, use `.sticker` (initials, image, or icon). See [sticker.html](../../showcases/sticker.html).
 

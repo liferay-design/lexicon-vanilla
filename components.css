@@ -1821,13 +1821,15 @@
    EMPTY STATE
    Source: Figma — Lexicon Components, node 1574:19191
    Centred illustration + title + description + optional CTA.
-   The illustration slot is a tinted circle so any 16-style icon
-   or image can slide in. Use .empty-state--sm for the compact
-   variant (smaller circle, tighter spacing, no CTA expected).
+   The media slot takes one of the kit illustrations (see
+   ILLUSTRATION below; needs ../illustrations.js), which brings its
+   own backdrop and motion. Without one, the slot is a tinted circle
+   for a 16-style icon or an image. Use .empty-state--sm for the
+   compact variant (smaller media, tighter spacing, no CTA expected).
    Markup:
      <div class="empty-state">
        <div class="empty-state__media">
-         <svg class="lexicon-icon lexicon-icon-2xl"><use href="#rocket"></use></svg>
+         <svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg>
        </div>
        <h2 class="empty-state__title">Place your title here</h2>
        <p class="empty-state__text">Please, fill this text box with your content.</p>
@@ -1858,6 +1860,10 @@
 }
 .empty-state__media .lexicon-icon { width: 64px; height: 64px; }
 .empty-state__media img { width: 100%; height: 100%; object-fit: contain; }
+/* An illustration carries its own soft backdrop, so drop the
+   tinted circle when one sits inside the media slot. */
+.empty-state__media:has(.illustration) { background: transparent; border-radius: 0; }
+.empty-state__media .illustration { width: 100%; height: 100%; }
 
 .empty-state__title {
   font-size: var(--font-size-md);
@@ -1887,6 +1893,295 @@
 }
 .empty-state--sm .empty-state__media .lexicon-icon { width: 40px; height: 40px; }
 .empty-state--sm .empty-state__title { font-size: var(--font-size-base); }
+
+
+/* ============================================================
+   ILLUSTRATION (animated)
+   Source: Diego Alonso's empty-state illustration set —
+   https://diegoalo.github.io/liferay-tests/empty-state-animations.html
+   Gallery: prototypes/illustration.html
+   Decorative empty-state art as INLINE SVG. The geometry stays
+   as SVG paths; every fill/stroke is a token via the .f-*/.s-*
+   utility classes below (so the art reskins across the four
+   skins — in dark, the primary/purple scales flip lightness and
+   the illustration inverts with them). All motion lives here in
+   CSS — never inside the SVG — so one native
+   prefers-reduced-motion rule disables every animation at once,
+   with no static-image fallback and no JS toggle.
+   Markup: load ../illustrations.js and drop a placeholder; the
+   script fills in the art (works over file://, like icons.js):
+     <svg class="illustration" data-illustration="telescope" aria-hidden="true"></svg>
+   Names: rocket, satellite, telescope, pagebuilder, contenttypes,
+   toolbar-canvas, discovery, document, audience, workflow,
+   toolbar-list, action-toolbar (blue / Producto); ai-burst,
+   knowledge-graph, ai-chat, ai-workflow, ai-prompt (purple / AI Hub).
+   Animated parts carry .il-* hooks (.il-body, .il-blob,
+   .il-star, .il-sat, .il-tube, .il-moon).
+   ============================================================ */
+
+.illustration { display: block; width: 100%; height: auto; }
+
+/* Token fills — blue/primary scale (Producto).
+   Each sets BOTH fill and stop-color, so one class works whether it
+   lands on a <path>/<rect> or on a gradient <stop>. */
+.illustration .f-p-l3 { fill: var(--color-primary-l3); stop-color: var(--color-primary-l3); }
+.illustration .f-p-l2 { fill: var(--color-primary-l2); stop-color: var(--color-primary-l2); }
+.illustration .f-p-l1 { fill: var(--color-primary-l1); stop-color: var(--color-primary-l1); }
+.illustration .f-p-l0 { fill: var(--color-primary-l0); stop-color: var(--color-primary-l0); }
+.illustration .f-p    { fill: var(--color-primary);    stop-color: var(--color-primary); }
+.illustration .f-p-d1 { fill: var(--color-primary-d1); stop-color: var(--color-primary-d1); }
+.illustration .f-p-d2 { fill: var(--color-primary-d2); stop-color: var(--color-primary-d2); }
+/* Soft background blob: sits between l2 and l3, derived from both
+   so it reskins with them (no bespoke literal, no clash with l2). */
+.illustration .f-p-blob { fill: color-mix(in srgb, var(--color-primary-l2), var(--color-primary-l3)); stop-color: color-mix(in srgb, var(--color-primary-l2), var(--color-primary-l3)); }
+
+/* Token fills — purple scale (AI Hub) */
+.illustration .f-a-l5 { fill: var(--purple-l5); stop-color: var(--purple-l5); }
+.illustration .f-a-l4 { fill: var(--purple-l4); stop-color: var(--purple-l4); }
+.illustration .f-a-l3 { fill: var(--purple-l3); stop-color: var(--purple-l3); }
+.illustration .f-a-l2 { fill: var(--purple-l2); stop-color: var(--purple-l2); }
+.illustration .f-a-l1 { fill: var(--purple-l1); stop-color: var(--purple-l1); }
+.illustration .f-a    { fill: var(--purple);    stop-color: var(--purple); }
+.illustration .f-a-d1 { fill: var(--purple-d1); stop-color: var(--purple-d1); }
+.illustration .f-a-d2 { fill: var(--purple-d2); stop-color: var(--purple-d2); }
+.illustration .f-a-d3 { fill: var(--purple-d3); stop-color: var(--purple-d3); }
+.illustration .f-a-d4 { fill: var(--purple-d4); stop-color: var(--purple-d4); }
+.illustration .f-a-blob { fill: color-mix(in srgb, var(--purple-l4), var(--purple-l5)); stop-color: color-mix(in srgb, var(--purple-l4), var(--purple-l5)); }
+
+/* White highlight/bevel — semantic, so it flips with the skin */
+.illustration .f-white { fill: var(--color-white); stop-color: var(--color-white); }
+.illustration .s-white { stroke: var(--color-white); }
+
+/* Token strokes */
+.illustration .s-p    { stroke: var(--color-primary); }
+.illustration .s-p-d1 { stroke: var(--color-primary-d1); }
+.illustration .s-p-d2 { stroke: var(--color-primary-d2); }
+.illustration .s-p-l0 { stroke: var(--color-primary-l0); }
+.illustration .s-p-l1 { stroke: var(--color-primary-l1); }
+.illustration .s-p-l2 { stroke: var(--color-primary-l2); }
+.illustration .s-a    { stroke: var(--purple); }
+.illustration .s-a-d1 { stroke: var(--purple-d1); }
+.illustration .s-a-d4 { stroke: var(--purple-d4); }
+
+/* Shared motion vocabulary (reused across illustrations) */
+@keyframes il-breathe { from { transform: scale(1); }            to { transform: scale(1.025); } }
+@keyframes il-twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes il-sway    { from { transform: rotate(calc(var(--il-angle, 3.5deg) * -1)); }
+                        to   { transform: rotate(var(--il-angle, 3.5deg)); } }
+
+/* ── Rocket (es01) — vertical launch bob ─────────────────────── */
+@keyframes il-rocket-launch {
+  0%   { transform: translateY(0);    animation-timing-function: cubic-bezier(.5, 0, .75, .3); }
+  22%  { transform: translateY(4px);  animation-timing-function: cubic-bezier(.2, .9, .35, 1); }
+  45%  { transform: translateY(-10px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateY(0); }
+}
+.illustration--rocket .il-body {
+  transform-box: view-box; transform-origin: 128.5px 118px;
+  animation: il-rocket-launch 4.4s infinite;
+}
+
+/* ── Satellite (es02) — breathing blob, swaying dish, twinkle ── */
+.illustration--satellite .il-blob {
+  transform-box: fill-box; transform-origin: center;
+  animation: il-breathe 3s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+.illustration--satellite .il-sat {
+  --il-angle: 3.5deg;
+  transform-box: view-box; transform-origin: 127.46px 124.25px;
+  animation: il-sway 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+.illustration--satellite .il-star {
+  transform-box: view-box; transform-origin: 159.56px 183.63px;
+  animation: il-twinkle 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  animation-delay: -.9s;
+}
+
+/* ── Telescope (es03) — tilting tube, breathing blob + moon ──── */
+.illustration--telescope .il-tube {
+  --il-angle: 4deg;
+  transform-box: view-box; transform-origin: 126px 138px;
+  animation: il-sway 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+.illustration--telescope .il-blob {
+  transform-box: fill-box; transform-origin: center;
+  animation: il-breathe 3s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+.illustration--telescope .il-moon {
+  transform-box: fill-box; transform-origin: center;
+  animation: il-breathe 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  animation-delay: -1.1s;
+}
+.illustration--telescope .il-star {
+  transform-box: fill-box; transform-origin: center;
+  animation: il-twinkle 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  animation-delay: -.7s;
+}
+
+/* ── pagebuilder (es04) ── */
+@keyframes es04-float { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes es04-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.illustration--pagebuilder .es-chip-a { transform-box: view-box; animation: es04-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--pagebuilder .es-chip-b { transform-box: view-box; animation: es04-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate reverse; }
+.illustration--pagebuilder .es-gear { transform-box: fill-box; transform-origin: center; animation: es04-spin 8s linear infinite; }
+
+/* ── contenttypes (es05) ── */
+@keyframes es05-float { from { transform: translateY(-3.5px); } to { transform: translateY(3.5px); } }
+@keyframes es05-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.illustration--contenttypes .es05-chip { transform-box: fill-box; transform-origin: center; animation: es05-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--contenttypes .es05-chip-aa { animation-delay: -.7s; }
+.illustration--contenttypes .es05-chip-num { animation-delay: -1.4s; }
+.illustration--contenttypes .es05-gear { transform-box: fill-box; transform-origin: center; animation: es05-spin 8s linear infinite; }
+
+/* ── toolbar-canvas (es06) ── */
+@keyframes es06-float { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@keyframes es06-glow { from { opacity: 0; } to { opacity: .5; } }
+.illustration--toolbar-canvas .es06-toolbar { transform-box: fill-box; transform-origin: center; animation: es06-float 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--toolbar-canvas .es06-shimmer { opacity: 0; animation: es06-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+
+/* ── discovery (es07) ── */
+@keyframes es07-ring { from { opacity: .55; } to { opacity: 1; } }
+@keyframes es07-ping { 0%, 24% { transform: scale(1); opacity: .45; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes es07-beat { 0% { transform: scale(1); animation-timing-function: cubic-bezier(.4, 0, .7, 1); } 12% { transform: scale(.92); animation-timing-function: cubic-bezier(.2, .9, .35, 1); } 24% { transform: scale(1.06); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 48%, 100% { transform: scale(1); } }
+@keyframes es07-float { from { transform: translateY(-3.5px); } to { transform: translateY(3.5px); } }
+.illustration--discovery .es07-ring { animation: es07-ring 3.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--discovery .es07-ring-outer { animation-delay: -1.2s; }
+.illustration--discovery .es07-core,
+.illustration--discovery .es07-nucleus { transform-box: fill-box; transform-origin: center; animation: es07-beat 2.8s infinite; }
+.illustration--discovery .es07-ping { transform-box: fill-box; transform-origin: center; animation: es07-ping 2.8s cubic-bezier(.2, .6, .35, 1) infinite; }
+.illustration--discovery .es07-chip { transform-box: fill-box; transform-origin: center; animation: es07-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--discovery .es07-chip-num { animation-delay: -.5s; }
+.illustration--discovery .es07-chip-gear { animation-delay: -1s; }
+.illustration--discovery .es07-chip-card { animation-delay: -1.5s; }
+
+/* ── document (es08) ── */
+@keyframes es08-float { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes es08-fill { from { opacity: 1; } to { opacity: .5; } }
+.illustration--document .es08-doc,
+.illustration--document .es08-chip-img,
+.illustration--document .es08-chip-num { transform-box: fill-box; transform-origin: center; animation: es08-float 2.8s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--document .es08-line { transform-box: fill-box; transform-origin: center; animation: es08-float 2.8s cubic-bezier(.45, 0, .55, 1) infinite alternate, es08-fill 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--document .es08-line-2 { animation-delay: 0s, -.4s; }
+.illustration--document .es08-line-3 { animation-delay: 0s, -.8s; }
+
+/* ── audience (es09) ── */
+@keyframes es09-ring { from { opacity: 1; } to { opacity: .42; } }
+@keyframes es09-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
+@keyframes es09-float { from { transform: translateY(-3.5px); } to { transform: translateY(3.5px); } }
+.illustration--audience .es09-ring { animation: es09-ring 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--audience .es09-ring-2 { animation-delay: -1.2s; }
+.illustration--audience .es09-avatar { transform-box: fill-box; transform-origin: center; animation: es09-breathe 1.8s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--audience .es09-chip { transform-box: fill-box; transform-origin: center; animation: es09-float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--audience .es09-chip-2 { animation-delay: -.7s; }
+.illustration--audience .es09-chip-3 { animation-delay: -1.4s; }
+
+/* ── workflow (es10) ── */
+@keyframes es10-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes es10-node { from { opacity: 1; } to { opacity: .88; } }
+@keyframes es10-glow { from { opacity: 0; } to { opacity: .5; } }
+.illustration--workflow .es10-sweep-a,
+.illustration--workflow .es10-sweep-b,
+.illustration--workflow .es10-shim-1,
+.illustration--workflow .es10-shim-2,
+.illustration--workflow .es10-shim-3 { animation: es10-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--workflow .es10-sweep-b { animation-delay: -.8s; }
+.illustration--workflow .es10-shim-2 { animation-delay: -.5s; }
+.illustration--workflow .es10-shim-3 { animation-delay: -1s; }
+.illustration--workflow .es10-gear { transform-box: fill-box; transform-origin: center; animation: es10-spin 8s linear infinite; }
+.illustration--workflow .es10-node { animation: es10-node 1.7s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--workflow .es10-node-2 { animation-delay: -.55s; }
+.illustration--workflow .es10-node-3 { animation-delay: -1.1s; }
+
+/* ── toolbar-list (es11) ── */
+@keyframes es11-float { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@keyframes es11-load { from { opacity: 1; } to { opacity: .62; } }
+@keyframes es11-glow { from { opacity: 0; } to { opacity: .5; } }
+.illustration--toolbar-list .es11-toolbar { transform-box: fill-box; transform-origin: center; animation: es11-float 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--toolbar-list .es11-shimmer { animation: es11-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--toolbar-list .es11-row { animation: es11-load 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--toolbar-list .es11-row-2 { animation-delay: -.5s; }
+.illustration--toolbar-list .es11-row-3 { animation-delay: -1s; }
+
+/* ── action-toolbar (es12) ── */
+@keyframes es12-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
+@keyframes es12-float { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
+@keyframes es12-pop { 0% { transform: scale(1); animation-timing-function: cubic-bezier(.23, 1, .32, 1); } 5% { transform: scale(1.05); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 18%, 100% { transform: scale(1); } }
+@keyframes es12-glow { from { opacity: 0; } to { opacity: .5; } }
+.illustration--action-toolbar .es12-halo { transform-box: fill-box; transform-origin: center; animation: es12-breathe 3s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--action-toolbar .es12-pill { transform-box: fill-box; transform-origin: center; animation: es12-float 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--action-toolbar .es12-shimmer { animation: es12-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.illustration--action-toolbar .es12-pop { transform-box: fill-box; transform-origin: center; animation: es12-pop 3.4s infinite; }
+.illustration--action-toolbar .es12-pop-2 { animation-delay: -1.7s; }
+
+/* ── AI burst (es14) ── */
+@keyframes es14core { from { transform: scale(1); } to { transform: scale(1.04); } }
+@keyframes es14twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes es14ring { from { opacity: 1; } to { opacity: .45; } }
+@keyframes es14orb { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.illustration--ai-burst .es14-core, .illustration--ai-burst .es14-spk {transform-box: fill-box; transform-origin: center;}
+.illustration--ai-burst .es14-core {animation: es14core 1.7s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-burst .es14-spk {animation: es14twinkle 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; animation-delay: -.5s;}
+.illustration--ai-burst .es14-h1, .illustration--ai-burst .es14-h2 {animation: es14ring 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-burst .es14-h2 {animation-delay: -1.2s;}
+.illustration--ai-burst .es14-cTL, .illustration--ai-burst .es14-cTR, .illustration--ai-burst .es14-cBL, .illustration--ai-burst .es14-cBR {animation: es14orb 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-burst .es14-cTR {animation-delay: -.4s;}
+.illustration--ai-burst .es14-cBL {animation-delay: -.8s;}
+.illustration--ai-burst .es14-cBR {animation-delay: -1.2s;}
+
+/* ── Knowledge graph (es15) ── */
+@keyframes es15twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes es15drift { from { transform: translate(-2px, 1.6px) rotate(-.7deg); } to { transform: translate(2px, -1.6px) rotate(.7deg); } }
+@keyframes es15glow { from { opacity: 0; } to { opacity: .45; } }
+.illustration--knowledge-graph .es15-spk {transform-box: fill-box; transform-origin: center; animation: es15twinkle 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; animation-delay: -.5s;}
+.illustration--knowledge-graph .es15-drift {transform-box: view-box; transform-origin: 128px 128px; animation: es15drift 4.4s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--knowledge-graph .es15-sweep {animation: es15glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+
+/* ── AI chat (es16) ── */
+@keyframes es16in { 0% { opacity: 0; transform: translateY(4px); animation-timing-function: cubic-bezier(.23, 1, .32, 1); } 11% { opacity: 1; transform: translateY(0); animation-timing-function: linear; } 78% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(.4, 0, .7, 1); } 93%, 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes es16twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes es16float { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.illustration--ai-chat .es16-b1, .illustration--ai-chat .es16-b2, .illustration--ai-chat .es16-b3 {animation: es16in 5.4s infinite;}
+.illustration--ai-chat .es16-b2 {animation-delay: .45s;}
+.illustration--ai-chat .es16-b3 {animation-delay: .9s;}
+.illustration--ai-chat .es16-spk {transform-box: fill-box; transform-origin: center; animation: es16twinkle 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-chat .es16-spk2 {animation-delay: -.5s;}
+.illustration--ai-chat .es16-spk3 {animation-delay: -1s;}
+.illustration--ai-chat .es16-dot {animation: es16float 2.2s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-chat .es16-dot2 {animation-delay: -.8s;}
+
+/* ── AI workflow (es17) ── */
+@keyframes es17spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes es17twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes es17pulse { from { opacity: 1; } to { opacity: .9; } }
+@keyframes es17-glow { from { opacity: 0; } to { opacity: .5; } }
+.illustration--ai-workflow .es17-gear, .illustration--ai-workflow .es17-spk {transform-box: fill-box; transform-origin: center;}
+.illustration--ai-workflow .es17-gear {animation: es17spin 8s linear infinite;}
+.illustration--ai-workflow .es17-spk {animation: es17twinkle 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; animation-delay: -.5s;}
+.illustration--ai-workflow .es17-pA, .illustration--ai-workflow .es17-pB, .illustration--ai-workflow .es17-pC {animation: es17pulse 1.7s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-workflow .es17-pB {animation-delay: -.55s;}
+.illustration--ai-workflow .es17-pC {animation-delay: -1.1s;}
+.illustration--ai-workflow .es17-sweep-a, .illustration--ai-workflow .es17-sweep-b, .illustration--ai-workflow .es17-shim-1, .illustration--ai-workflow .es17-shim-2, .illustration--ai-workflow .es17-shim-3 {animation: es17-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-workflow .es17-sweep-b {animation-delay: -.8s;}
+.illustration--ai-workflow .es17-shim-2 {animation-delay: -.5s;}
+.illustration--ai-workflow .es17-shim-3 {animation-delay: -1s;}
+
+/* ── AI prompt (es18) ── */
+@keyframes es18-float { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes es18-twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .65; transform: scale(.97); } }
+@keyframes es18-glow { from { opacity: 0; } to { opacity: .3; } }
+@keyframes es18-pop { 0% { transform: scale(1); animation-timing-function: cubic-bezier(.23, 1, .32, 1); } 5% { transform: scale(1.05); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 18%, 100% { transform: scale(1); } }
+.illustration--ai-prompt .es18-chip {transform-box: fill-box; transform-origin: center; animation: es18-float 2.4s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-prompt .es18-chip-2 {animation-delay: -.8s;}
+.illustration--ai-prompt .es18-chip-3 {animation-delay: -1.6s;}
+.illustration--ai-prompt .es18-spark {transform-box: fill-box; transform-origin: center; animation: es18-twinkle 1.8s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-prompt .es18-shimmer {animation: es18-glow 2.8s cubic-bezier(.45, 0, .55, 1) infinite alternate;}
+.illustration--ai-prompt .es18-pop {transform-box: fill-box; transform-origin: center; animation: es18-pop 3.4s infinite;}
+
+/* Native reduced-motion — one rule kills every illustration
+   animation. No static SVG, no JS. */
+@media (prefers-reduced-motion: reduce) {
+  .illustration * { animation: none !important; }
+}
 
 
 /* ============================================================
