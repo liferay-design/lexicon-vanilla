@@ -39,6 +39,12 @@
      it never inverts the way --color-dark does. */
   --color-scrim: rgba(57, 58, 74, 0.5);
 
+  /* Overlay — the layer behind a Modal. Matches Clay's modal backdrop
+     (--modal-backdrop-background-color #393A4A at --modal-backdrop-opacity
+     0.8) and Figma's Overlay component (Color/Dark/dark-l2 at Opacity/overlay).
+     Clay keeps the same value in dark mode, so it has no dark counterpart. */
+  --color-overlay: rgba(57, 58, 74, 0.8);
+
   /* ── Color: Success ── */
   --color-success-d2: #1C5629;
   --color-success-d1: #226A33;
@@ -111,6 +117,10 @@
   --shadow-dropdown:   0 4px 8px rgba(39, 40, 51, 0.12);
   --shadow-lg:         0 4px 16px rgba(39, 40, 51, 0.18);
   --shadow-alert:      0 8px 16px rgba(39, 40, 51, 0.20);
+  /* Modal — Clay's --modal-content-box-shadow-sm-up (576px and up) and
+     $modal-content-box-shadow-xs (below 576px). Figma: Shadow/Modal. */
+  --shadow-modal:      0 8px 16px rgba(0, 0, 0, 0.5);
+  --shadow-modal-xs:   0 0 3px 1px rgba(0, 0, 0, 0.2);
   /* Scroll shadows — a soft edge cast by sticky chrome (header / footer) over
      scrolling content, shown only while content is clipped past that edge. */
   --shadow-scroll-top:    0 4px 24px rgba(0, 0, 0, 0.08);
