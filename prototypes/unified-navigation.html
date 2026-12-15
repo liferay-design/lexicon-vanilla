@@ -1042,6 +1042,11 @@
 
     // Page reaction to a Side Menu selection: the Top Bar title follows via
     // data-follow-side-menu (navigation.js); here the page content follows.
+    // Page titles that differ from the Side Menu label: the menu can lean on
+    // its group ("Assets › All"), the Top Bar can't.
+    var PAGE_TITLES = { 'cms': { 'All': 'All Assets' } };
+    function pageTitle(label) { return (PAGE_TITLES[current] || {})[label] || label; }
+
     // Detail: the open asset, or null while navigating. lastPlace is where
     // Back returns to (the last non-detail screen seen in this visit).
     var lastPlace = null;
@@ -1060,7 +1065,7 @@
       var asset = openAsset();
       document.body.classList.toggle('is-detail', !!asset);
       document.body.classList.toggle('is-space-root', current === 'cms' && !!SPACES[label] && !currentSegs.length);
-      document.querySelector('.top-bar__title').textContent = asset ? asset.name : label;
+      document.querySelector('.top-bar__title').textContent = asset ? asset.name : pageTitle(label);
       if (!asset) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
       var main = document.querySelector('main'), view = $('page-view');
       main.classList.toggle('has-view', !!html);
@@ -1070,7 +1075,7 @@
       if (!html) {
         var home = label === 'Home' && env;
         $('page-body').classList.toggle('is-home', !!home);
-        $('page-title').textContent = label;
+        $('page-title').textContent = pageTitle(label);
         $('page-text').textContent = env ? env.label : '';
         if (home) renderHome(env);
       }
