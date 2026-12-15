@@ -266,6 +266,11 @@
       margin-right: calc(-1 * var(--spacing-2));
       transition: margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* Changing screen never animates the Top Bar: the title and Back land
+       in place at once. Their transition is only for the Side Menu sliding
+       (pin / unpin) while you stay on a screen. */
+    body.is-routing .top-bar__title,
+    body.is-routing .top-bar__back-wrap { transition: none; }
     body.is-detail .top-bar__back-wrap { display: inline-flex; }
     body.is-detail .top-bar__title { margin-left: 0; }
     body.is-detail.side-menu-pinned .top-bar__back-wrap {
@@ -1618,6 +1623,7 @@
     // Back returns to (the last non-detail screen seen in this visit).
     // Edit is the asset's route plus a trailing 'edit' segment.
     var fragEdit = false, navless = false;
+    var routingTimer = null;
     var wasDetail = false;
     var lastPlace = null, editing = false, detailKey = null, editFromDetail = false, pinnedBeforeEdit = false;
     function assetAt(label, segs) {
@@ -1632,6 +1638,7 @@
       currentItem = label;
       currentSegs = (segs || []).slice();
       ROWS.length = 0; closeRowMenu(); closeDetails(); if (viewState) { viewOpener = null; closeView(); }
+      document.body.classList.add('is-routing');
       var wasNavless = navless;
       var wasEditing = editing;
       editing = currentSegs.length > 1 && currentSegs[currentSegs.length - 1] === EDIT && !!assetAt(label, currentSegs.slice(0, -1));
@@ -1679,6 +1686,10 @@
         if (home) renderHome(env);
       }
       syncHash();
+      // Let the new positions paint without transition, then restore it.
+      void document.body.offsetWidth;
+      clearTimeout(routingTimer);
+      routingTimer = setTimeout(function () { document.body.classList.remove('is-routing'); }, 60);
     }
     document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label, []); });
 
