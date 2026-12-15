@@ -310,6 +310,7 @@ Opt-in: these need `navigation.js` for behaviour. Pages that don't include it ar
 
 - **Events** (listen on `document`): `side-menu:select` `{ item, label }` · `global-menu:select` `{ item }`. The kit only sets active states and closes menus; what a selection does is up to the page.
 - **API:** `LexiconNav.setPinned(bool)` · `LexiconNav.isPinned()` · `LexiconNav.refresh()` (after re-rendering Side Menu content).
+- **Hover intent:** resting on the toggle for 200ms peeks the Side Menu; a click pins at once. `LexiconNav.holdPeek()` ignores that hover until the pointer leaves the toggle — call it when the toggle reappears under a pointer that was already there (e.g. returning from a screen whose Back button sat in the same spot).
 - Full working example: `prototypes/unified-navigation.html` (an *exploration* — reference the satellites, not the page).
 
 ---
