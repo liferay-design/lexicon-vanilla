@@ -868,10 +868,10 @@
         ]
       },
       // Sites area
-      // No logo on purpose: initials sticker, so it never reads as the
-      // "Liferay DXP" product title above it.
+      // A site photo (free to use, Unsplash licence) as its sticker: in the
+      // Global Menu, in the Top Bar toggle and on its Home.
       'site-test': {
-        kind: 'site', initials: 'ST', label: 'Site Test', tagline: 'Build and manage the pages and content of this site.',
+        kind: 'site', label: 'Site Test', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=96&h=96&fit=crop&auto=format', imgLg: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=320&h=320&fit=crop&auto=format', tagline: 'Build and manage the pages and content of this site.',
         nav: siteNav()
       },
       // Global Site: shown only if the user has access — fixed last in the list.
@@ -1001,7 +1001,7 @@
       media.className = 'env-home__media' + (env.kind === 'site' ? ' is-site' : '') + (env.icon ? ' is-global' : '') + (env.initials ? ' is-initials' : '');
       media.innerHTML = env.icon ? icon(env.icon)
         : env.initials ? esc(env.initials)
-        : '<img src="' + (env.kind === 'product' ? env.img.replace('-20.svg', '-40.svg') : env.img) + '" alt="">';
+        : '<img src="' + (env.kind === 'product' ? env.img.replace('-20.svg', '-40.svg') : env.imgLg || env.img) + '" alt="">';
       $('env-home-title').textContent = env.label;
       $('env-home-text').textContent = env.tagline || '';
     }
