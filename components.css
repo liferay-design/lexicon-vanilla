@@ -5814,7 +5814,6 @@
 .global-menu__item--site .sticker {
   align-self: flex-start;
   background: var(--color-white);
-  border-radius: var(--rounded-lg);
   flex-shrink: 0;
 }
 /* Global site: blue-l5 tile + 12px globe-lines. */
