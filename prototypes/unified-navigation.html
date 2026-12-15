@@ -278,6 +278,83 @@
       .top-bar__back-wrap { transition: none; }
     }
 
+    /* ── Applications · Home (as the product ships it) ──
+       Product icon + title, then the apps as an illustrated icon grid:
+       root apps first, then one labelled section per Side Menu group. */
+    .apps-home { align-items: center; display: flex; flex-direction: column; gap: var(--spacing-7); padding: var(--spacing-9) var(--spacing-6); }
+    .apps-home__head { align-items: center; display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .apps-home__head img { display: block; height: var(--spacing-10); width: var(--spacing-10); }
+    .apps-home__title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin: 0; }
+    .apps-home__section { display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .apps-home__label { color: var(--color-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); letter-spacing: 0.05em; margin: 0; text-transform: uppercase; }
+    .apps-home__grid { display: grid; gap: var(--spacing-5) 0; grid-template-columns: repeat(3, calc(10 * var(--spacing-5))); }
+    .app-tile { align-items: center; color: var(--color-dark); display: flex; flex-direction: column; font-size: var(--font-size-base); gap: var(--spacing-3); padding: 0 var(--spacing-3); text-align: center; text-decoration: none; }
+    .app-tile__icon {
+      align-items: center;
+      background: var(--color-primary-l3);
+      border-radius: var(--rounded-xl);
+      color: var(--color-primary);
+      display: flex;
+      height: calc(var(--spacing-10) + var(--spacing-5));
+      justify-content: center;
+      transition: transform 160ms ease;
+      width: calc(var(--spacing-10) + var(--spacing-5));
+    }
+    .app-tile__icon img { display: block; height: var(--spacing-8); width: var(--spacing-8); }
+    .app-tile:hover .app-tile__icon { transform: translateY(calc(-1 * var(--spacing-1))); }
+    .app-tile:focus-visible { box-shadow: var(--focus-ring); outline: 0; border-radius: var(--rounded-md); }
+    @media (max-width: 575px) { .apps-home__grid { grid-template-columns: repeat(2, calc(10 * var(--spacing-5))); } }
+    @media (prefers-reduced-motion: reduce) { .app-tile__icon { transition: none; } }
+
+    /* ── Applications · Design Libraries (as the product ships it) ──
+       Libraries → library → fragment set → fragment editor. The Top Bar
+       keeps the app's title ("Design Libraries") and the breadcrumb stays
+       in the content, in the same place, at every level. Only the fragment
+       editor drops the navigation (body.is-edit.is-frag-edit): Back + the
+       fragment's name, with the save status and Publish on the right. */
+    body.is-edit.is-frag-edit .top-bar__edit-actions { display: none; }
+    .top-bar__frag-actions { align-items: center; display: none; gap: var(--spacing-5); }
+    body.is-frag-edit .top-bar__frag-actions { display: flex; }
+    .top-bar__status { color: var(--color-secondary); font-size: var(--font-size-base); white-space: nowrap; }
+    /* Fixed height: the bar sits in the same place with or without its ⋮. */
+    .dlib-bar { align-items: center; display: flex; gap: var(--spacing-2); min-height: calc(var(--spacing-8) + var(--spacing-5)); padding: var(--spacing-5) var(--spacing-6) 0; }
+    .dlib-cell { align-items: center; display: flex; gap: var(--spacing-4); }
+    /* Stickers as the product paints them: a library is a teal tint with no
+       border; a design asset is just its icon in the type's colour, with no
+       fill and no border; a fragment card carries a solid teal sticker. */
+    .dlib-ico { background: transparent; border: 0; }
+    .dlib-ico--library { background: var(--teal-l5); color: var(--teal); }
+    .dlib-ico--pink { color: var(--pink); }
+    .dlib-ico--blue { color: var(--blue); }
+    .dlib-ico--purple { color: var(--purple); }
+    .dlib-ico--fragment { background: var(--teal); color: var(--color-white); }
+    .dlib-library { align-items: start; display: grid; gap: var(--spacing-6); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    @media (max-width: 991px) { .dlib-library { grid-template-columns: minmax(0, 1fr); } }
+    .dlib-side { display: flex; flex-direction: column; gap: var(--spacing-6); }
+    .dlib-sheet { display: flex; flex-direction: column; gap: var(--spacing-5); max-width: none; }
+    .dlib-head { align-items: center; display: flex; gap: var(--spacing-3); justify-content: space-between; }
+    .dlib-head__title { align-items: center; display: flex; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); gap: var(--spacing-2); margin: 0; }
+    .dlib-muted { color: var(--color-secondary); font-size: var(--font-size-base); margin: 0; }
+    .dlib-toolbar { align-items: center; display: flex; gap: var(--spacing-4); }
+    .dlib-toolbar .search { flex: 1; min-width: 0; }
+    .dlib-cards { display: grid; gap: var(--spacing-5); grid-template-columns: repeat(auto-fill, minmax(calc(7 * var(--spacing-8)), 1fr)); }
+    .dlib-cards .card { position: relative; }
+    .dlib-cards .card__title a { color: inherit; }
+    .dlib-card__check { left: var(--spacing-4); position: absolute; top: var(--spacing-4); }
+    .dlib-card__sticker { bottom: var(--spacing-3); left: var(--spacing-4); position: absolute; }
+    .dlib-cards .card__media { position: relative; }
+    .dlib-cards .dlib-card__sticker .lexicon-icon { color: inherit; height: var(--spacing-5); width: var(--spacing-5); }
+    .frag-toolbar { align-items: center; border-bottom: 1px solid var(--color-secondary-l3); display: flex; gap: var(--spacing-5); justify-content: space-between; padding: var(--spacing-3) var(--spacing-6) 0; }
+    .frag-toolbar .tabs { border-bottom: 0; }
+    .frag-toolbar__end { align-items: center; display: flex; gap: var(--spacing-5); padding-bottom: var(--spacing-3); }
+    .frag-editor { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(calc(6 * var(--spacing-9)), 1fr) minmax(calc(6 * var(--spacing-9)), 1fr); min-height: 0; }
+    .frag-pane { border-bottom: 1px solid var(--color-secondary-l3); border-right: 1px solid var(--color-secondary-l3); display: flex; flex-direction: column; min-width: 0; }
+    .frag-pane__head { align-items: center; background: var(--color-light-l1); border-bottom: 1px solid var(--color-secondary-l3); color: var(--color-secondary); display: flex; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); gap: var(--spacing-2); justify-content: space-between; min-height: var(--spacing-9); padding: 0 var(--spacing-5); }
+    .frag-pane__code { flex: 1; font-family: monospace; font-size: var(--font-size-sm); line-height: var(--line-height-base); margin: 0; overflow: auto; padding: var(--spacing-5); white-space: pre; }
+    .frag-pane__preview { align-items: center; display: flex; flex: 1; flex-direction: column; gap: var(--spacing-3); justify-content: center; padding: var(--spacing-5); text-align: center; }
+    .frag-pane__sizes { display: flex; gap: var(--spacing-1); }
+    @media (max-width: 767px) { .frag-editor { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } }
+
     /* ── CMS · View modal + Details panel ──
        CMS has no detail screen. A row's actions menu offers View (a
        full-screen modal that walks the list's assets) and Show Details (a
@@ -497,6 +574,11 @@
     </button>
   </div>
   <div class="top-bar__end">
+    <!-- Fragment editor only (body.is-frag-edit): save status + Publish. -->
+    <div class="top-bar__frag-actions">
+      <span class="top-bar__status">Changes Saved</span>
+      <button class="btn btn--primary btn--sm" type="button">Publish</button>
+    </div>
     <!-- Edit only (body.is-edit): replaces the Global Menu and the user. -->
     <div class="top-bar__edit-actions">
       <button class="btn btn--borderless btn--sm" type="button" data-edit-exit>Cancel</button>
@@ -1196,6 +1278,8 @@
 
     // Real content exists for CMS Home and the Spaces; null → placeholder.
     function viewHtml(label, segs) {
+      if (inDlib(label)) return dlibView(segs);
+      if (current === 'applications' && label === 'Home') return appsHome();
       if (current === 'cms' && label === 'Home') return homeView();
       if (!rootOf(label)) return null;
       var r = resolve(label, segs);
@@ -1212,6 +1296,144 @@
         t.setAttribute('aria-selected', String(t === tab));
       });
     });
+
+    // ── Applications · Home ──────────────────────────────────────
+    // The product's own app illustrations; apps without one fall back to
+    // their Lexicon icon (as the product does).
+    var APP_ART = { 'Announcements and Alerts': 'announcements', 'Design Libraries': 'design-libraries', 'Launches': 'launches',
+      'Process Builder': 'process-builder', 'Workflow Metrics': 'workflow-metrics', 'Submissions': 'submissions',
+      'Blueprints': 'blueprints', 'Synonyms': 'synonyms', 'Result Rankings': 'result-rankings', 'Client Extensions': 'client-extensions',
+      'Asset Libraries': 'asset-libraries', 'Content Dashboard': 'content-dashboard', 'Publications': 'publications' };
+    function appsHome() {
+      var env = ENVS[current];
+      var tile = function (it) {
+        var art = APP_ART[it[0]];
+        return '<a class="app-tile" href="' + href(it[0]) + '"><span class="app-tile__icon">' +
+          (art ? '<img src="img/applications-home/' + art + '.svg" alt="">' : icon(it[1], 'lexicon-icon-lg')) + '</span><span>' + esc(it[0]) + '</span></a>';
+      };
+      return '<div class="apps-home"><div class="apps-home__head"><img src="' + env.img.replace('-20.svg', '-40.svg') + '" alt=""><h1 class="apps-home__title">' + esc(env.label) + '</h1></div>' +
+        env.nav.filter(function (n) { return n.items; }).map(function (n) {
+          var items = n.items.filter(function (it) { return it[0] !== 'Home'; });
+          return '<section class="apps-home__section">' + (n.group ? '<h2 class="apps-home__label">' + esc(n.group) + '</h2>' : '') +
+            '<div class="apps-home__grid">' + items.map(tile).join('') + '</div></section>';
+        }).join('') + '</div>';
+    }
+
+    // ── Applications · Design Libraries ──────────────────────────
+    // Route: Design Libraries / library / fragment set / fragment.
+    var DLIB = 'Design Libraries';
+    function FS(name, fragments, modified) { return { name: name, type: 'Fragment Set', icon: 'squares', color: 'pink', author: 'Lukas Kyle', modified: modified, fragments: fragments }; }
+    function DA(name, type, ic, modified) { return { name: name, type: type, icon: ic, color: type === 'Style Book' ? 'purple' : 'blue', author: 'Marta Ruiz', modified: modified }; }
+    var LIBS = [
+      { name: 'Federation Design Library', author: 'Lukas Kyle', modified: '2 hours ago', assets: [
+        DA('Federation Page Templates', 'Page Template Set', 'page-template', 'Dec 9, 2026'),
+        DA('Federation Style Book', 'Style Book', 'book', 'Dec 2, 2026'),
+        FS('Federation Common', [['Federation Header', 8, 'Approved'], ['Federation Hero', 8, 'Approved'], ['Federation Cards', 8, 'Approved']], '2 hours ago'),
+        FS('Federation Forms', [['Contact Form', 3, 'Approved'], ['Newsletter Sign-Up', 1, 'Draft']], 'Yesterday'),
+        DA('Article', 'Display Page Template', 'web-content', 'Nov 18, 2026'),
+        DA('Federation Master', 'Master Page', 'page', 'Nov 18, 2026')
+      ] },
+      { name: 'Brand Design Library', author: 'Marta Ruiz', modified: 'Dec 4, 2026', assets: [
+        DA('Brand Style Book', 'Style Book', 'book', 'Dec 4, 2026'),
+        FS('Brand Basics', [['Brand Banner', 12, 'Approved'], ['Brand Footer', 12, 'Approved']], 'Dec 4, 2026')
+      ] },
+      { name: 'Campaign Design Library', author: 'Arnold Daves', modified: 'Oct 21, 2026', assets: [] }
+    ];
+    function byName(list, name) { for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i]; return null; }
+    function crumbList(segs) {
+      var parts = [DLIB].concat(segs);
+      return '<ol class="breadcrumb">' + parts.map(function (name, i) {
+        return i === parts.length - 1 ? '<li aria-current="page">' + esc(name) + '</li>'
+          : '<li><a href="' + href(DLIB, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('angle-right', 'breadcrumb__sep') + '</li>';
+      }).join('') + '</ol>';
+    }
+    var CHECK = '<label class="checkbox" aria-label="Select"><input type="checkbox" class="checkbox__input"><span class="checkbox__box">' +
+      '<svg class="checkbox__icon checkbox__icon--check"><use href="#check-small"></use></svg><svg class="checkbox__icon checkbox__icon--hr"><use href="#hr"></use></svg></span></label>';
+    function dlibTable(heads, rows) {
+      return '<div class="view-scroll"><table class="table"><thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+        '<th class="table__cell--gutter"></th></tr></thead><tbody>' + rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    // 1 · Libraries
+    function dlibList() {
+      return TOOLBAR + '<div class="view view--list">' + dlibTable(['Title', 'Author', 'Modified'], LIBS.map(function (l) {
+        return ['<span class="dlib-cell"><span class="sticker dlib-ico dlib-ico--library" aria-hidden="true">' + icon('books') + '</span>' +
+          '<a class="table__title" href="' + href(DLIB, [l.name]) + '">' + esc(l.name) + '</a></span>', esc(l.author), esc(l.modified)];
+      })) + '</div>';
+    }
+    // 2 · One library: breadcrumb in the content, Design Assets + Members + Connected Sites.
+    function dlibLibrary(lib) {
+      var assets = lib.assets.length
+        ? dlibTable(['Title', 'Author', 'Type', 'Modified'], lib.assets.map(function (a) {
+            var title = a.fragments ? '<a class="table__title" href="' + href(DLIB, [lib.name, a.name]) + '">' + esc(a.name) + '</a>' : '<span class="table__title">' + esc(a.name) + '</span>';
+            return ['<span class="dlib-cell"><span class="sticker dlib-ico dlib-ico--' + a.color + '" aria-hidden="true">' + icon(a.icon) + '</span>' + title + '</span>', esc(a.author), esc(a.type), esc(a.modified)];
+          }))
+        : '<div class="empty-state empty-state--sm"><h2 class="empty-state__title">No Design Resources Yet</h2></div>';
+      return '<nav class="dlib-bar" aria-label="Breadcrumb">' + crumbList([lib.name]) + MORE + '</nav>' +
+        '<div class="view view--list"><div class="dlib-library">' +
+          '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Design Assets</h2>' +
+            '<button class="btn btn--primary btn--sm" type="button">' + icon('plus') + 'Add Asset</button></div>' + assets + '</section>' +
+          '<div class="dlib-side">' +
+            '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Members</h2></div>' +
+              '<nav class="tabs" role="tablist"><button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Users</button>' +
+              '<button class="tabs__tab" role="tab" aria-selected="false" type="button">User Groups</button></nav>' +
+              '<p class="dlib-muted">Lukas Kyle, Marta Ruiz and Arnold Daves</p></section>' +
+            '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Connected Sites</h2></div>' +
+              '<p class="dlib-muted">Site Test</p></section>' +
+          '</div></div></div>';
+    }
+    // 3 · Fragment set
+    function dlibSet(lib, set) {
+      return '<nav class="dlib-bar" aria-label="Breadcrumb">' + crumbList([lib.name, set.name]) + '</nav>' +
+        '<div class="view view--list"><section class="sheet dlib-sheet">' +
+        '<div class="dlib-head"><h2 class="dlib-head__title">' + esc(set.name) + MORE + '</h2></div>' +
+        '<nav class="tabs" role="tablist"><button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Fragments</button>' +
+          '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Resources</button></nav>' +
+        '<div class="dlib-toolbar">' + CHECK +
+          '<button class="btn btn--borderless btn--sm" type="button">' + icon('order-list-down') + 'Order' + icon('caret-bottom') + '</button>' +
+          '<div class="search"><input class="input__field search__field" type="search" placeholder="Search for">' +
+            '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button></div>' +
+          '<button class="btn btn--primary btn--sm" type="button">New</button></div>' +
+        '<div class="dlib-cards">' + set.fragments.map(function (f) {
+          return '<article class="card"><div class="card__media">' + icon('code', 'lexicon-icon-2xl') +
+              '<span class="dlib-card__check">' + CHECK + '</span>' +
+              '<span class="sticker dlib-ico dlib-ico--fragment dlib-card__sticker" aria-hidden="true">' + icon('code') + '</span></div>' +
+            '<div class="card__body"><h3 class="card__title"><a href="' + href(DLIB, [lib.name, set.name, f[0]]) + '">' + esc(f[0]) + '</a></h3>' +
+              '<p class="card__subtitle">' + f[1] + ' Usages</p>' + statusLabel(f[2], true) +
+              '<button class="card__menu" type="button" aria-label="More actions">' + icon('ellipsis-v') + '</button></div></article>';
+        }).join('') + '</div></section></div>';
+    }
+    // 4 · Fragment editor: Code | Configuration (save status and Publish
+    // live in the Top Bar).
+    // The Top Bar drops the navigation here (see showItem).
+    function dlibFragment(f) {
+      var slug = f[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      var pane = function (label, code) { return '<section class="frag-pane"><header class="frag-pane__head">' + label + '</header><pre class="frag-pane__code">' + esc(code) + '</pre></section>'; };
+      var size = function (label, ic) { return '<button class="btn btn--borderless btn--xs btn--icon" type="button" aria-label="' + label + '">' + icon(ic) + '</button>'; };
+      return '<div class="frag-toolbar"><nav class="tabs" role="tablist">' +
+          '<button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Code</button>' +
+          '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Configuration</button></nav>' +
+          '</div>' +
+        '<div class="frag-editor">' +
+          pane('HTML', '<div class="' + slug + '">\n  <h1 data-lfr-editable-id="title" data-lfr-editable-type="text">\n    ' + f[0] + '\n  </h1>\n</div>') +
+          pane('CSS', '.' + slug + ' {\n  padding: 2rem;\n}') +
+          pane('JavaScript', '// fragmentElement, configuration') +
+          '<section class="frag-pane"><header class="frag-pane__head">Preview<span class="frag-pane__sizes">' +
+            size('Desktop', 'desktop') + size('Tablet', 'tablet-portrait') + size('Portrait Phone', 'mobile-portrait') + size('Full Size', 'full-size') +
+            '</span></header><div class="frag-pane__preview"><h2 class="dlib-head__title">' + esc(f[0]) + '</h2></div></section>' +
+        '</div>';
+    }
+    function dlibView(segs) {
+      var lib = segs[0] ? byName(LIBS, segs[0]) : null;
+      var set = lib && segs[1] ? byName(lib.assets, segs[1]) : null;
+      if (set && !set.fragments) set = null;
+      var frag = null;
+      if (set && segs[2]) set.fragments.forEach(function (f) { if (f[0] === segs[2]) frag = f; });
+      segs.length = frag ? 3 : set ? 2 : lib ? 1 : 0;   // unknown tail → nearest known level
+      return frag ? dlibFragment(frag) : set ? dlibSet(lib, set) : lib ? dlibLibrary(lib) : dlibList();
+    }
+    function inDlib(label) { return current === 'applications' && label === DLIB; }
 
     // ── CMS · View modal + Details panel ─────────────────────────
     var PANEL_TABS = [['Details', 'info-circle'], ['Categorization', 'categories'], ['Performance', 'analytics'], ['Versions', 'time'], ['Comments', 'comments']];
@@ -1395,7 +1617,7 @@
     // Detail: the open asset, or null while navigating. lastPlace is where
     // Back returns to (the last non-detail screen seen in this visit).
     // Edit is the asset's route plus a trailing 'edit' segment.
-    var navless = false;
+    var fragEdit = false, navless = false;
     var wasDetail = false;
     var lastPlace = null, editing = false, detailKey = null, editFromDetail = false, pinnedBeforeEdit = false;
     function assetAt(label, segs) {
@@ -1426,7 +1648,10 @@
       detailKey = asset && !editing ? key : null;
       document.body.classList.toggle('is-detail', !!asset && !editing);
 
-      navless = editing;
+      // Design Libraries: only the fragment editor drops the navigation.
+      fragEdit = inDlib(label) && currentSegs.length === 3;
+      navless = editing || fragEdit;
+      document.body.classList.toggle('is-frag-edit', fragEdit);
       // Editing hides the Side Menu; it comes back as it was on the way out.
       // Coming back from edit or detail, the pointer is still where Back
       // was — on or next to the toggle. Hover only counts once the user
@@ -1439,8 +1664,8 @@
         else if (pinnedBeforeEdit) LexiconNav.setPinned(true);
       }
       document.body.classList.toggle('is-space-root', current === 'cms' && !!SPACES[label] && !currentSegs.length);
-      document.querySelector('.top-bar__title').textContent = asset ? asset.name : pageTitle(label);
-      if (!asset) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
+      document.querySelector('.top-bar__title').textContent = fragEdit ? currentSegs[2] : asset ? asset.name : pageTitle(label);
+      if (!asset && !fragEdit) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
       var main = document.querySelector('main'), view = $('page-view');
       main.classList.toggle('has-view', !!html);
       view.hidden = !html;
@@ -1468,6 +1693,11 @@
     document.querySelectorAll('[data-edit-exit]').forEach(function (b) { b.addEventListener('click', exitEdit); });
     $('detail-back').addEventListener('click', function () {
       if (editing) { exitEdit(); return; }
+      if (fragEdit) {   // back to the fragment set
+        var up = '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
+        if (lastPlace === up) history.back(); else location.replace('#' + up);
+        return;
+      }
       location.hash = lastPlace || '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
     });
 
