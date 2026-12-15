@@ -101,6 +101,13 @@
       background: var(--blue-l5);
       color: var(--color-primary);
     }
+    .env-home__media.is-initials {
+      background: var(--color-success-l2);
+      border: 1px solid var(--color-success);
+      color: var(--color-success);
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-bold);
+    }
     .env-home__media.is-global .lexicon-icon { height: var(--spacing-9); width: var(--spacing-9); }
     .env-home__title {
       color: var(--color-dark);
@@ -115,13 +122,405 @@
       max-width: 40ch;
     }
 
+    /* ── User in the Top Bar ──
+       Avatar-only 32px button (avatar fills it) at the far right; the user menu drops down
+       right-aligned. No scroll cap, so the head tooltip isn't clipped. The
+       Dark / Light switch sits in the head's right corner. */
+    /* Flex wrapper: an inline button in a block div adds line-box descender
+       space (37px), which stretched the bar past its 56px. */
+    .top-bar__user { display: flex; }
+    .top-bar__user .side-menu__user-trigger { border-radius: var(--rounded-full); gap: 0; padding: 0; }
+    /* 32px avatar fills the button — same size as the grid trigger. */
+    .top-bar__user .side-menu__user-avatar { height: var(--spacing-8); width: var(--spacing-8); }
+    .top-bar__user .side-menu__user-menu {
+      bottom: auto;
+      left: auto;
+      max-height: none;
+      overflow: visible;
+      right: 0;
+      top: calc(100% + var(--spacing-2));
+    }
+    .user-menu__head {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      padding-right: var(--spacing-3);
+    }
+    .user-menu__head .btn { text-transform: none; }
+    /* Tip below the button, arrow at its right end so it stays inside the
+       viewport (the button sits at the menu's right edge). Arrow 12px in
+       from the bubble's edge = 16px button centre − 4px. */
+    .user-menu__tip {
+      left: auto;
+      letter-spacing: normal;
+      right: calc(var(--spacing-1) - var(--spacing-2));   /* −2px */
+      text-transform: none;
+      transform: none;
+    }
+
     /* Environment switch: brief fade on the page so the jump reads as a
        context change. */
-    #page-body { transition: opacity 160ms ease; }
-    #page-body.is-switching { opacity: 0; }
+    #page-body, #page-view { transition: opacity 160ms ease; }
+    #page-body.is-switching, #page-view.is-switching { opacity: 0; }
     @media (prefers-reduced-motion: reduce) {
-      #page-body { transition: none; }
+      #page-body, #page-view { transition: none; }
     }
+
+    /* ── CMS navigation cases ──
+       Real content for CMS only (Home, Spaces): #page-view replaces the
+       centred placeholder. Four cases:
+         • Home      — welcome + search, quick actions, recent assets, tasks.
+         • Hierarchy — Space / folder / subfolder. The Top Bar keeps the
+                       Side Menu item (the Space); the breadcrumb grows here,
+                       from the first folder down (none at the Space root).
+         • Detail    — (site · Documents and Media; CMS has none, an
+                       asset's title opens Edit.) The end of the path: no
+                       breadcrumb. The Top Bar keeps the toggle and shows
+                       Back + the item's name (body.is-detail); the Side
+                       Menu still marks the container (the Space).
+         • Edit      — navigation leaves: no toggle, no Side Menu, no Global
+                       Menu. Back + the item's name, editing actions on
+                       the right (body.is-edit). */
+    #page-view { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    #page-view[hidden] { display: none; }
+    main.has-view #page-body { display: none !important; }   /* out-ranks its inline display:flex */
+
+    .view {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-7);
+      margin: 0 auto;
+      max-width: calc(26 * var(--spacing-10));   /* 1248px */
+      padding: var(--spacing-7);
+      width: 100%;
+    }
+    /* Left edge: 20px — the toggle's glyph (12px bar padding + 8px inside the
+       borderless 32px button), not the button's box. The Space sticker and
+       the list start there; sticker (24px) + 8px puts the crumb text at
+       52px, under the Top Bar title. Pinned, the same 20px lands on the
+       title's left edge. Compact: 16px / 48px, same relation. */
+    .view--list { max-width: none; padding-left: var(--spacing-6); padding-right: var(--spacing-6); }
+    .view-bar { overflow-x: auto; padding: var(--spacing-5) var(--spacing-6) var(--spacing-3); }
+    .view-bar .cms-breadcrumb > li:first-child { display: flex; margin-right: var(--spacing-2); }
+    .view-scroll { overflow-x: auto; }
+    @media (max-width: 767px) {
+      .view, .view--list { padding: var(--spacing-5); }
+      .view-bar { padding: var(--spacing-4) var(--spacing-5) var(--spacing-3); }
+    }
+
+    /* Space sticker (Side Menu icon cell + breadcrumb). The initial is generated
+       content so the item's text (→ Top Bar title) stays the Space name. */
+    .space-sticker {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-bold);
+      height: var(--spacing-7);
+      width: var(--spacing-7);
+    }
+    .space-sticker::before { content: attr(data-initial); }
+
+    /* Home */
+    .cms-home__hero {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-7);
+      padding: var(--spacing-8) 0 var(--spacing-5);
+    }
+    .cms-home__welcome {
+      color: var(--color-dark);
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin: 0;
+      text-align: center;
+    }
+    .cms-home__search { max-width: calc(16 * var(--spacing-10)); width: 100%; }
+    .cms-home__section { display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .cms-home__section-head { align-items: center; display: flex; justify-content: space-between; }
+    .cms-home__section-title {
+      color: var(--color-dark);
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+      margin: 0;
+    }
+    .cms-home__actions {
+      display: grid;
+      gap: var(--spacing-4);
+      grid-template-columns: repeat(auto-fit, minmax(calc(4 * var(--spacing-10)), 1fr));
+    }
+    .cms-home__actions .btn {
+      height: auto;
+      justify-content: flex-start;
+      padding: var(--spacing-5) var(--spacing-6);
+    }
+
+    /* Space root: page actions next to the Top Bar title. */
+    .top-bar__page-actions { display: none; margin-left: calc(-1 * var(--spacing-2)); }
+    body.is-space-root .top-bar__page-actions { display: inline-flex; }
+
+    /* Detail — the toggle and the Side Menu stay (as in DXP); Back joins the
+       title. With the menu pinned, Back is what clears the panel, so its
+       icon lands where the title rests while navigating. */
+    .top-bar__back-wrap {
+      display: none;
+      margin-right: calc(-1 * var(--spacing-2));
+      transition: margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.is-detail .top-bar__back-wrap { display: inline-flex; }
+    body.is-detail .top-bar__title { margin-left: 0; }
+    body.is-detail.side-menu-pinned .top-bar__back-wrap {
+      margin-left: calc(var(--side-menu-width) - var(--spacing-8) - var(--spacing-3));
+    }
+    @media (max-width: 767px) {
+      body.is-detail.side-menu-pinned .top-bar__back-wrap { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .top-bar__back-wrap { transition: none; }
+    }
+
+    /* ── Applications · Home (as the product ships it) ──
+       Product icon + title, then the apps as an illustrated icon grid:
+       root apps first, then one labelled section per Side Menu group. */
+    .apps-home { align-items: center; display: flex; flex-direction: column; gap: var(--spacing-7); padding: var(--spacing-9) var(--spacing-6); }
+    .apps-home__head { align-items: center; display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .apps-home__head img { display: block; height: var(--spacing-10); width: var(--spacing-10); }
+    .apps-home__title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin: 0; }
+    .apps-home__section { display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .apps-home__label { color: var(--color-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); letter-spacing: 0.05em; margin: 0; text-transform: uppercase; }
+    .apps-home__grid { display: grid; gap: var(--spacing-5) 0; grid-template-columns: repeat(3, calc(10 * var(--spacing-5))); }
+    .app-tile { align-items: center; color: var(--color-dark); display: flex; flex-direction: column; font-size: var(--font-size-base); gap: var(--spacing-3); padding: 0 var(--spacing-3); text-align: center; text-decoration: none; }
+    .app-tile__icon {
+      align-items: center;
+      background: var(--color-primary-l3);
+      border-radius: var(--rounded-xl);
+      color: var(--color-primary);
+      display: flex;
+      height: calc(var(--spacing-10) + var(--spacing-5));
+      justify-content: center;
+      transition: transform 160ms ease;
+      width: calc(var(--spacing-10) + var(--spacing-5));
+    }
+    .app-tile__icon img { display: block; height: var(--spacing-8); width: var(--spacing-8); }
+    .app-tile:hover .app-tile__icon { transform: translateY(calc(-1 * var(--spacing-1))); }
+    .app-tile:focus-visible { box-shadow: var(--focus-ring); outline: 0; border-radius: var(--rounded-md); }
+    @media (max-width: 575px) { .apps-home__grid { grid-template-columns: repeat(2, calc(10 * var(--spacing-5))); } }
+    @media (prefers-reduced-motion: reduce) { .app-tile__icon { transition: none; } }
+
+    /* ── Applications · Design Libraries (as the product ships it) ──
+       Libraries → library → fragment set → fragment editor. The Top Bar
+       keeps the app's title ("Design Libraries") and the breadcrumb stays
+       in the content, in the same place, at every level. Only the fragment
+       editor drops the navigation (body.is-edit.is-frag-edit): Back + the
+       fragment's name, with the save status and Publish on the right. */
+    body.is-edit.is-frag-edit .top-bar__edit-actions { display: none; }
+    .top-bar__frag-actions { align-items: center; display: none; gap: var(--spacing-5); }
+    body.is-frag-edit .top-bar__frag-actions { display: flex; }
+    .top-bar__status { color: var(--color-secondary); font-size: var(--font-size-base); white-space: nowrap; }
+    /* Fixed height: the bar sits in the same place with or without its ⋮. */
+    .dlib-bar { align-items: center; display: flex; gap: var(--spacing-2); min-height: calc(var(--spacing-8) + var(--spacing-5)); padding: var(--spacing-5) var(--spacing-6) 0; }
+    .dlib-cell { align-items: center; display: flex; gap: var(--spacing-4); }
+    /* Stickers as the product paints them: a library is a teal tint with no
+       border; a design asset is just its icon in the type's colour, with no
+       fill and no border; a fragment card carries a solid teal sticker. */
+    .dlib-ico { background: transparent; border: 0; }
+    .dlib-ico--library { background: var(--teal-l5); color: var(--teal); }
+    .dlib-ico--pink { color: var(--pink); }
+    .dlib-ico--blue { color: var(--blue); }
+    .dlib-ico--purple { color: var(--purple); }
+    .dlib-ico--fragment { background: var(--teal); color: var(--color-white); }
+    .dlib-library { align-items: start; display: grid; gap: var(--spacing-6); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    @media (max-width: 991px) { .dlib-library { grid-template-columns: minmax(0, 1fr); } }
+    .dlib-side { display: flex; flex-direction: column; gap: var(--spacing-6); }
+    .dlib-sheet { display: flex; flex-direction: column; gap: var(--spacing-5); max-width: none; }
+    .dlib-head { align-items: center; display: flex; gap: var(--spacing-3); justify-content: space-between; }
+    .dlib-head__title { align-items: center; display: flex; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); gap: var(--spacing-2); margin: 0; }
+    .dlib-muted { color: var(--color-secondary); font-size: var(--font-size-base); margin: 0; }
+    .dlib-toolbar { align-items: center; display: flex; gap: var(--spacing-4); }
+    .dlib-toolbar .search { flex: 1; min-width: 0; }
+    .dlib-cards { display: grid; gap: var(--spacing-5); grid-template-columns: repeat(auto-fill, minmax(calc(7 * var(--spacing-8)), 1fr)); }
+    .dlib-cards .card { position: relative; }
+    .dlib-cards .card__title a { color: inherit; }
+    .dlib-card__check { left: var(--spacing-4); position: absolute; top: var(--spacing-4); }
+    .dlib-card__sticker { bottom: var(--spacing-3); left: var(--spacing-4); position: absolute; }
+    .dlib-cards .card__media { position: relative; }
+    .dlib-cards .dlib-card__sticker .lexicon-icon { color: inherit; height: var(--spacing-5); width: var(--spacing-5); }
+    .frag-toolbar { align-items: center; border-bottom: 1px solid var(--color-secondary-l3); display: flex; gap: var(--spacing-5); justify-content: space-between; padding: var(--spacing-3) var(--spacing-6) 0; }
+    .frag-toolbar .tabs { border-bottom: 0; }
+    .frag-toolbar__end { align-items: center; display: flex; gap: var(--spacing-5); padding-bottom: var(--spacing-3); }
+    .frag-editor { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(calc(6 * var(--spacing-9)), 1fr) minmax(calc(6 * var(--spacing-9)), 1fr); min-height: 0; }
+    .frag-pane { border-bottom: 1px solid var(--color-secondary-l3); border-right: 1px solid var(--color-secondary-l3); display: flex; flex-direction: column; min-width: 0; }
+    .frag-pane__head { align-items: center; background: var(--color-light-l1); border-bottom: 1px solid var(--color-secondary-l3); color: var(--color-secondary); display: flex; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); gap: var(--spacing-2); justify-content: space-between; min-height: var(--spacing-9); padding: 0 var(--spacing-5); }
+    .frag-pane__code { flex: 1; font-family: monospace; font-size: var(--font-size-sm); line-height: var(--line-height-base); margin: 0; overflow: auto; padding: var(--spacing-5); white-space: pre; }
+    .frag-pane__preview { align-items: center; display: flex; flex: 1; flex-direction: column; gap: var(--spacing-3); justify-content: center; padding: var(--spacing-5); text-align: center; }
+    .frag-pane__sizes { display: flex; gap: var(--spacing-1); }
+    @media (max-width: 767px) { .frag-editor { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } }
+
+    /* ── CMS · View modal + Details panel ──
+       CMS has no detail screen. A row's actions menu offers View (a
+       full-screen modal that walks the list's assets) and Show Details (a
+       side panel that pushes the list). */
+    .row-menu { position: fixed; right: var(--row-menu-right); top: var(--row-menu-top); z-index: 900; }
+    .row-menu[hidden], .modal-overlay[hidden], .list-details[hidden], [data-pane][hidden] { display: none; }
+    .row-menu a.dropdown__item { text-decoration: none; }
+
+    .view-overlay { padding: var(--spacing-7); }
+    .view-modal { height: 100%; max-height: none; max-width: none; }
+    .view-modal__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .view-modal__actions { align-items: center; display: flex; flex-shrink: 0; gap: var(--spacing-3); }
+    .view-modal__actions a.btn { text-decoration: none; }
+    .view-modal .modal__body { display: flex; overflow: hidden; padding: 0; }
+    .view-modal .modal__footer { color: var(--color-secondary); font-size: var(--font-size-base); justify-content: center; }
+    .view-modal__stage {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      padding: var(--spacing-5) var(--spacing-10);
+      position: relative;
+    }
+    .view-modal__nav { border-radius: var(--rounded-full); position: absolute; top: 50%; transform: translateY(-50%); }
+    .view-modal__nav--prev { left: var(--spacing-5); }
+    .view-modal__nav--next { right: var(--spacing-5); }
+    .view-modal__preview {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      flex: 1;
+      justify-content: center;
+      min-width: 0;
+      overflow: auto;
+      position: relative;
+    }
+    .view-modal__preview--content {
+      align-items: flex-start;
+      background: transparent;
+      color: var(--color-dark);
+      display: block;
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-base);
+      padding: var(--spacing-7);
+    }
+    .view-modal__preview--content h3 { font-size: var(--font-size-xl); margin: 0 0 var(--spacing-5); }
+    .view-modal__preview--content p { margin: 0 0 var(--spacing-5); max-width: calc(18 * var(--spacing-10)); }
+    /* Stand-in for the file itself, centred on the white stage. */
+    .view-modal__media {
+      align-items: center;
+      aspect-ratio: 16 / 9;
+      background: var(--color-light-l1);
+      border: 1px solid var(--color-secondary-l3);
+      display: flex;
+      justify-content: center;
+      max-height: 100%;
+      max-width: 100%;
+      width: calc(18 * var(--spacing-10));
+    }
+    .view-modal__media--page { aspect-ratio: 3 / 4; height: 100%; width: auto; }
+    /* Floating viewer controls (zoom / pages), dark in every skin like the tooltip. */
+    .viewer-bar {
+      align-items: center;
+      background: var(--color-dark-d2);
+      border-radius: var(--rounded-sm);
+      bottom: var(--spacing-6);
+      color: var(--color-white);
+      display: flex;
+      font-size: var(--font-size-sm);
+      gap: var(--spacing-2);
+      left: 50%;
+      padding: var(--spacing-2);
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    .viewer-bar__text { padding: 0 var(--spacing-3); white-space: nowrap; }
+    .view-modal .side-panel { border-left: 1px solid var(--color-secondary-l3); box-shadow: none; flex-shrink: 0; }
+    @media (max-width: 991px) {
+      .view-modal .side-panel { bottom: 0; position: absolute; right: 0; top: 0; max-width: 100%; }
+      .view-modal .modal__body { position: relative; }
+      .view-modal__stage { padding: var(--spacing-5); }
+    }
+
+    .list-details { border-left: 1px solid var(--color-secondary-l3); box-shadow: none; bottom: 0; height: auto; max-width: 100%; position: fixed; right: 0; top: calc(var(--top-bar-height) + 1px); z-index: 50; }   /* + the Top Bar's bottom border */
+    @media (min-width: 992px) {
+      body.has-details main { padding-right: calc(30 * var(--spacing-5)); }   /* side-panel--lg width */
+    }
+    .panel-head { align-items: center; display: flex; flex: 1; gap: var(--spacing-3); min-width: 0; }
+    .panel-head__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .panel-tabs { flex-shrink: 0; padding: 0 var(--spacing-5); }
+    .panel-thumb { margin-bottom: var(--spacing-5); min-height: calc(5 * var(--spacing-9)); }
+    .meta { margin: var(--spacing-4) 0 0; }
+    .meta dt { font-weight: var(--font-weight-bold); }
+    .meta dd { margin: 0 0 var(--spacing-5); }
+    .meta__location { align-items: center; display: flex; gap: var(--spacing-3); }
+    .meta__url { display: flex; gap: var(--spacing-3); }
+    .meta__url .input__field { flex: 1; min-width: 0; }
+
+    /* Edit — navigation leaves the Top Bar: no toggle, no Side Menu, no
+       Global Menu, no user. Only Back + the item's name, and the editing
+       actions on the right. */
+    .top-bar__edit-actions { align-items: center; display: none; gap: var(--spacing-3); }
+    body.is-edit .top-bar__edit-actions { display: flex; }
+    body.is-edit .top-bar__back-wrap { display: inline-flex; }
+    body.is-edit .top-bar__title { margin-left: 0; }
+    body.is-edit .top-bar__toggle-wrap,
+    body.is-edit .global-menu-anchor,
+    body.is-edit .top-bar__user { display: none; }
+    @media (max-width: 767px) {
+      .top-bar__edit-draft { display: none; }
+    }
+    .edit-file { align-items: center; display: flex; gap: var(--spacing-4); }
+    .edit-file__name { flex: 1; min-width: 0; }
+
+    .detail-head {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-5);
+      justify-content: space-between;
+    }
+    .detail-head__main { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+    .detail-head__actions { align-items: center; display: flex; gap: var(--spacing-3); }
+    .detail-head__actions a.btn { text-decoration: none; }
+    .detail-meta {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      font-size: var(--font-size-base);
+      gap: var(--spacing-3);
+    }
+    .detail-body {
+      display: grid;
+      gap: var(--spacing-7);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    @media (max-width: 991px) {
+      .detail-body { grid-template-columns: minmax(0, 1fr); }
+    }
+    .detail-preview {
+      background: var(--color-light-l1);
+      border: 1px solid var(--color-secondary-l3);
+      border-radius: var(--rounded-lg);
+      color: var(--color-dark);
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-base);
+      min-height: calc(7 * var(--spacing-10));
+      padding: var(--spacing-7);
+    }
+    .detail-preview p { margin: 0 0 var(--spacing-5); }
+    .detail-preview--file {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      justify-content: center;
+    }
+    .detail-props {
+      align-content: start;
+      display: grid;
+      font-size: var(--font-size-base);
+      gap: var(--spacing-3) var(--spacing-5);
+      grid-template-columns: auto minmax(0, 1fr);
+      margin: 0;
+    }
+    .detail-props dt { color: var(--color-secondary); }
+    .detail-props dd { color: var(--color-dark); margin: 0; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -159,9 +558,33 @@
       </button>
       <span class="tooltip tooltip--top tooltip--align-start nav-tip__bubble top-bar__toggle-tip" role="tooltip">Pin Menu</span>
     </span>
+    <!-- Detail and edit (body.is-detail / .is-edit): sits with the title. In
+         detail the toggle stays put; in edit it is the only control left. -->
+    <span class="nav-tip top-bar__back-wrap">
+      <button class="top-bar__btn top-bar__back" id="detail-back" type="button" aria-label="Back">
+        <svg class="lexicon-icon"><use href="#angle-left"></use></svg>
+      </button>
+      <span class="tooltip tooltip--top tooltip--align-start nav-tip__bubble" role="tooltip">Back</span>
+    </span>
     <span class="top-bar__title" data-follow-side-menu>Home</span>
+    <!-- Space root only (body.is-space-root): the Space's actions sit with
+         its title, since there's no breadcrumb to hang them from. -->
+    <button class="top-bar__btn top-bar__page-actions" type="button" aria-label="More actions">
+      <svg class="lexicon-icon"><use href="#ellipsis-v"></use></svg>
+    </button>
   </div>
   <div class="top-bar__end">
+    <!-- Fragment editor only (body.is-frag-edit): save status + Publish. -->
+    <div class="top-bar__frag-actions">
+      <span class="top-bar__status">Changes Saved</span>
+      <button class="btn btn--primary btn--sm" type="button">Publish</button>
+    </div>
+    <!-- Edit only (body.is-edit): replaces the Global Menu and the user. -->
+    <div class="top-bar__edit-actions">
+      <button class="btn btn--borderless btn--sm" type="button" data-edit-exit>Cancel</button>
+      <button class="btn btn--secondary btn--sm top-bar__edit-draft" type="button" data-edit-exit>Save as Draft</button>
+      <button class="btn btn--primary btn--sm" type="button" data-edit-exit>Publish</button>
+    </div>
     <!-- Global Menu — items rendered from ENVS in the script at the bottom. -->
     <div class="global-menu-anchor">
       <button class="top-bar__btn global-menu-trigger" type="button" aria-label="Global Menu" aria-haspopup="true" aria-expanded="false" aria-controls="gm-menu">
@@ -175,6 +598,76 @@
         </div>
       </nav>
     </div>
+    <!-- User: avatar-only trigger; same .side-menu__user behaviour (navigation.js), opens downward. -->
+    <div class="side-menu__user top-bar__user">
+      <button class="top-bar__btn side-menu__user-trigger" type="button" aria-label="Lukas Kyle" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
+        <span class="side-menu__user-avatar">
+          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=72&h=72&fit=crop&auto=format" alt="">
+        </span>
+      </button>
+    <ul class="dropdown side-menu__user-menu" id="user-menu" role="menu">
+      <!-- Head: name + Dark / Light switch (this page) in the right corner —
+           moon (→ dark) / sun (→ light). -->
+      <li class="dropdown__group-title user-menu__head" role="presentation">
+        <span>Lukas Kyle</span>
+        <span class="nav-tip">
+          <button class="btn btn--borderless btn--sm btn--icon" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="lexicon-icon" id="theme-icon"><use href="#moon"></use></svg>
+          </button>
+          <span class="tooltip tooltip--top tooltip--align-end nav-tip__bubble user-menu__tip" id="theme-tip" role="tooltip">Switch to dark mode</span>
+        </span>
+      </li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Sites</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My CMS Homepage</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Profile</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Dashboard</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Notifications</span>
+        <svg class="lexicon-icon dropdown__item-meta" aria-label="Unread"><use href="#simple-circle"></use></svg>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Shared Content</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Submissions</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Workflow Tasks</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Account Settings</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Connected Applications</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Organizations</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Subscriptions</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Sign Out</span>
+      </button></li>
+    </ul>
+    </div>
   </div>
 </header>
 
@@ -185,18 +678,11 @@
 <aside class="side-menu" id="side-menu" tabindex="-1">
 
   <div class="side-menu__header">
-    <span class="side-menu__title" id="sm-title">Control Panel</span>
+    <span class="side-menu__title" data-env-label>Control Panel</span>
     <div class="side-menu__actions">
       <button class="btn btn--borderless btn--sm btn--icon side-menu__close" type="button" aria-label="Close">
         <svg class="lexicon-icon"><use href="#times"></use></svg>
       </button>
-      <!-- Dark / Light switch (this page) — moon (→ dark) / sun (→ light). -->
-      <span class="nav-tip">
-        <button class="btn btn--borderless btn--sm btn--icon" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <svg class="lexicon-icon" id="theme-icon"><use href="#moon"></use></svg>
-        </button>
-        <span class="tooltip tooltip--top nav-tip__bubble" id="theme-tip" role="tooltip">Switch to dark mode</span>
-      </span>
     </div>
   </div>
 
@@ -216,75 +702,14 @@
     <ul class="side-menu__groups" id="sm-groups"></ul>
   </div>
 
-  <div class="side-menu__footer">
-    <div class="side-menu__user">
-      <button class="side-menu__user-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
-        <span class="side-menu__user-avatar">
-          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=72&h=72&fit=crop&auto=format" alt="">
-        </span>
-        <span class="side-menu__user-name">Lukas Kyle</span>
-        <svg class="lexicon-icon lexicon-icon-sm side-menu__user-caret"><use href="#caret-bottom"></use></svg>
-      </button>
-      <ul class="dropdown side-menu__user-menu" id="user-menu" role="menu">
-        <li class="dropdown__group-title" role="presentation">Lukas Kyle</li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Sites</span>
-          <svg class="lexicon-icon dropdown__item-meta"><use href="#sites"></use></svg>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My CMS Homepage</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Profile</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Dashboard</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Notifications</span>
-          <svg class="lexicon-icon dropdown__item-meta" aria-label="Unread"><use href="#simple-circle"></use></svg>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Shared Content</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Submissions</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Workflow Tasks</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Account Settings</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Connected Applications</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Organizations</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Subscriptions</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Sign Out</span>
-        </button></li>
-      </ul>
-    </div>
-  </div>
-
 </aside>
 
 <!-- ─── Page content ──────────────────────────────────────────────── -->
 <main class="side-menu-offset" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; min-width:0;">
+
+  <!-- CMS navigation cases (Home, Space hierarchy, asset detail) — rendered
+       by the script from the route in location.hash. Empty elsewhere. -->
+  <div id="page-view" hidden></div>
 
   <!-- Light, centred content: it slides with the margin shift but never reflows -->
   <div id="page-body" style="flex:1; display:flex; align-items:center; justify-content:center; padding: var(--spacing-7);">
@@ -308,6 +733,15 @@
   </div>
 
 </main>
+
+<!-- CMS · row actions, View modal and Details panel (filled by the script). -->
+<ul class="dropdown row-menu" id="row-menu" role="menu" hidden>
+  <li><a class="dropdown__item" id="row-menu-edit" role="menuitem" href="#"><svg class="lexicon-icon dropdown__item-icon"><use href="#pencil"></use></svg>Edit</a></li>
+  <li><button class="dropdown__item" type="button" role="menuitem" data-row-action="view"><svg class="lexicon-icon dropdown__item-icon"><use href="#view"></use></svg>View</button></li>
+  <li><button class="dropdown__item" type="button" role="menuitem" data-row-action="details"><svg class="lexicon-icon dropdown__item-icon"><use href="#info-circle-open"></use></svg>Show Details</button></li>
+</ul>
+<aside class="side-panel side-panel--lg list-details" id="list-details" aria-label="Details" hidden></aside>
+<div class="modal-overlay view-overlay" id="view-modal" hidden></div>
 
 <!-- Dark / Light switch -->
 <script>
@@ -349,7 +783,7 @@
 <!-- ════════════════════════════════════════════════════════════════
      Environments + Global Menu
      ─ ENVS is the single source of truth: each entry feeds the Global
-       Menu item, the Side Menu (brand, title, nav) and the page.
+       Menu item, the Side Menu (environment row, nav) and the page.
      ─ Current environment lives in location.hash (#/cms, #/site-global…),
        so reloads keep it and Back/Forward walks the jumps — file:// safe.
      ════════════════════════════════════════════════════════════════ -->
@@ -366,11 +800,13 @@
     var ENVS = {
       // Products area
       'cms': {
-        kind: 'product', label: 'Content Management', img: '../product-icons/cms-20.svg', tagline: 'Create, organize and share content across your spaces.',
+        kind: 'product', label: 'CMS', img: '../product-icons/cms-20.svg', tagline: 'Create, organize and share content across your spaces.',
         nav: [
           { items: [['Home', 'home'], ['Dashboard', 'analytics'], ['Shared with Me', 'users']], active: 'Home' },
           { group: 'Assets', open: true, items: [['All', 'sheets'], ['Contents', 'catalog'], ['Files', 'documents-and-media']] },
           { group: 'Admin', open: true, items: [['Content Structures', 'edit-layout'], ['Categorization', 'vocabulary']] },
+          // Spaces: no icon — the item shows the Space sticker (see SPACES).
+          { group: 'Spaces', open: true, items: [['Marketing'], ['Sales Enablement'], ['Legal']] },
           { divider: true },   // secondary navigation
           { items: [['Recycle Bin', 'trash']] }
         ]
@@ -427,8 +863,10 @@
         ]
       },
       // Sites area
-      'site-liferay-dxp': {
-        kind: 'site', logo: true, label: 'Liferay DXP Site', img: 'img/site-liferay-dxp.svg', tagline: 'Build and manage the pages and content of this site.',
+      // No logo on purpose: initials sticker, so it never reads as the
+      // "Liferay DXP" product title above it.
+      'site-test': {
+        kind: 'site', initials: 'ST', label: 'Site Test', tagline: 'Build and manage the pages and content of this site.',
         nav: siteNav()
       },
       // Global Site: shown only if the user has access — fixed last in the list.
@@ -459,6 +897,9 @@
     function sticker(env, size) {
       if (env.icon) {
         return '<span class="sticker' + size + ' global-menu__sticker--global" aria-hidden="true">' + icon(env.icon, 'lexicon-icon-sm') + '</span>';
+      }
+      if (env.initials) {
+        return '<span class="sticker' + size + ' sticker--outline sticker--success" aria-hidden="true">' + esc(env.initials) + '</span>';
       }
       var cls = env.kind === 'product' ? ' global-menu__sticker'
               : env.logo ? ' global-menu__sticker--logo' : '';
@@ -506,8 +947,11 @@
 
     // ── Side Menu ────────────────────────────────────────────────
     function itemHtml(label, ic, active) {
+      var sp = current === 'cms' && SPACES[label];
+      var cell = sp ? '<span class="sticker sticker--outline sticker--' + sp.tone + ' space-sticker" data-initial="' + esc(sp.initial) + '" aria-hidden="true"></span>'
+                    : icon(ic);
       return '<button class="side-menu__item' + (active ? ' is-active' : '') + '" type="button">' +
-             '<span class="side-menu__item-icon">' + icon(ic) + '</span>' + esc(label) + '</button>';
+             '<span class="side-menu__item-icon">' + cell + '</span>' + esc(label) + '</button>';
     }
 
     function renderSideMenu(env) {
@@ -530,13 +974,15 @@
       });
       var groups = $('sm-groups');
       groups.innerHTML = html;
-      $('sm-title').textContent = env.label;
+      document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = env.label; });
 
-      // Brand in the toggle: product artwork or site thumbnail / glyph.
+      // Toggle brand: product artwork, site logo / initials or the Global glyph.
       var brand = $('env-brand');
       brand.classList.toggle('top-bar__brand--contain', env.kind === 'product' || !!env.logo);
       brand.classList.toggle('top-bar__brand--global', !!env.icon);
-      brand.innerHTML = env.icon ? icon(env.icon) : '<img src="' + env.img + '" alt="">';
+      brand.classList.toggle('sticker--outline', !!env.initials);
+      brand.classList.toggle('sticker--success', !!env.initials);
+      brand.innerHTML = env.icon ? icon(env.icon) : env.initials ? esc(env.initials) : '<img src="' + env.img + '" alt="">';
 
       var body = document.querySelector('.side-menu__body');
       if (body) body.scrollTop = 0;
@@ -547,27 +993,725 @@
     // thumbnail, or the Global globe glyph.
     function renderHome(env) {
       var media = $('env-home-media');
-      media.className = 'env-home__media' + (env.kind === 'site' ? ' is-site' : '') + (env.icon ? ' is-global' : '');
+      media.className = 'env-home__media' + (env.kind === 'site' ? ' is-site' : '') + (env.icon ? ' is-global' : '') + (env.initials ? ' is-initials' : '');
       media.innerHTML = env.icon ? icon(env.icon)
+        : env.initials ? esc(env.initials)
         : '<img src="' + (env.kind === 'product' ? env.img.replace('-20.svg', '-40.svg') : env.img) + '" alt="">';
       $('env-home-title').textContent = env.label;
       $('env-home-text').textContent = env.tagline || '';
     }
 
+    // ── CMS content: Spaces ──────────────────────────────────────
+    // Sample data behind the navigation cases. A node with `children` is a
+    // folder; anything else is an asset (opens the detail page).
+    function F(name, children, modified) {
+      return { name: name, type: 'Folder', icon: 'folder', author: 'Lukas Kyle', modified: modified, children: children };
+    }
+    function A(name, type, ic, author, modified, status, size) {
+      return { name: name, type: type, icon: ic, author: author, modified: modified, status: status, size: size };
+    }
+    var SPACES = {
+      'Marketing': { initial: 'M', tone: 'info', tree: [
+        F('Campaigns', [
+          F('Black Friday 2026', [
+            A('Black Friday 2026 Campaign Brief', 'Basic Web Content', 'web-content', 'Marta Ruiz', '2 hours ago', 'Approved'),
+            A('hero-banner.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Yesterday', 'Approved', '2.4 MB'),
+            A('Email Newsletter Recap', 'Blog', 'blogs', 'Arnold Daves', '3 days ago', 'Draft')
+          ], '2 hours ago'),
+          A('Holiday Gift Guide 2026', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Yesterday', 'Pending'),
+          A('Q4 Launch Plan.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Dec 9, 2026', 'Approved', '860 KB')
+        ], '2 hours ago'),
+        F('Brand Assets', [
+          A('brand-guidelines.pdf', 'PDF', 'document-pdf', 'Lukas Kyle', 'Nov 28, 2026', 'Approved', '5.1 MB'),
+          A('logo-primary.svg', 'Image', 'document-image', 'Lukas Kyle', 'Nov 28, 2026', 'Approved', '14 KB')
+        ], 'Nov 28, 2026'),
+        F('Press Kit', [], 'Oct 2, 2026'),
+        A('Pricing Page Refresh Notes', 'Basic Web Content', 'web-content', 'Arnold Daves', '5 days ago', 'Draft'),
+        A('homepage-hero.jpg', 'Image', 'document-image', 'Marta Ruiz', 'Dec 1, 2026', 'Approved', '3.2 MB')
+      ] },
+      'Sales Enablement': { initial: 'S', tone: 'success', tree: [
+        F('Playbooks', [
+          A('Partner Program Overview', 'Basic Web Content', 'web-content', 'Arnold Daves', 'Dec 4, 2026', 'Approved'),
+          A('Discovery Call Script.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', 'Nov 20, 2026', 'Approved', '320 KB')
+        ], 'Dec 4, 2026'),
+        A('Competitive Battlecard', 'Basic Web Content', 'web-content', 'Lukas Kyle', 'Dec 11, 2026', 'Pending')
+      ] },
+      'Legal': { initial: 'L', tone: 'warning', tree: [
+        F('Policies', [
+          A('Privacy Policy', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Sep 15, 2026', 'Approved'),
+          A('Terms of Use', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Sep 15, 2026', 'Expired')
+        ], 'Sep 15, 2026'),
+        A('nda-template.pdf', 'PDF', 'document-pdf', 'Lukas Kyle', 'Aug 3, 2026', 'Approved', '210 KB')
+      ] }
+    };
+    // Site · Documents and Media: the same kind of tree, files only. This is
+    // where the detail screen lives (as in DXP today).
+    var DL = { tree: [
+      F('Product Sheets', [
+        F('2026', [
+          A('Platform Overview 2026.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', '3 hours ago', 'Approved', '1.8 MB'),
+          A('Pricing Sheet 2026.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Yesterday', 'Draft', '640 KB')
+        ], '3 hours ago'),
+        A('Product Comparison.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Dec 2, 2026', 'Approved', '920 KB')
+      ], '3 hours ago'),
+      F('Images', [
+        A('homepage-banner.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Dec 10, 2026', 'Approved', '2.9 MB'),
+        A('team-photo.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Nov 14, 2026', 'Approved', '4.4 MB')
+      ], 'Dec 10, 2026'),
+      F('Archive', [], 'Jul 8, 2026'),
+      A('Annual Report 2025.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', 'Mar 3, 2026', 'Approved', '6.2 MB'),
+      A('site-logo.svg', 'Image', 'document-image', 'Lukas Kyle', 'Jan 20, 2026', 'Approved', '9 KB')
+    ] };
+    var DL_ITEM = 'Documents and Media';
+    // The tree behind a Side Menu item, if it has one.
+    function rootOf(label) {
+      if (current === 'cms') return SPACES[label] || null;
+      return ENVS[current] && ENVS[current].kind === 'site' && label === DL_ITEM ? DL : null;
+    }
+    var STATUS_TONE = { Approved: 'success', Draft: 'secondary', Pending: 'info', Expired: 'danger' };
+
+    // Home shortcuts into the Spaces: [space, path…].
+    var RECENT = [
+      ['Marketing', 'Campaigns', 'Black Friday 2026', 'Black Friday 2026 Campaign Brief'],
+      ['Marketing', 'Campaigns', 'Black Friday 2026', 'hero-banner.jpg'],
+      ['Sales Enablement', 'Competitive Battlecard'],
+      ['Marketing', 'Campaigns', 'Holiday Gift Guide 2026'],
+      ['Marketing', 'Pricing Page Refresh Notes']
+    ];
+    var TASKS = [
+      { ref: ['Marketing', 'Campaigns', 'Holiday Gift Guide 2026'], step: 'Review', due: 'Tomorrow' },
+      { ref: ['Sales Enablement', 'Competitive Battlecard'], step: 'Review', due: 'Dec 18, 2026' }
+    ];
+    var QUICK_ACTIONS = [['Basic Web Content', 'web-content'], ['Blog', 'blogs'], ['File', 'upload'], ['Folder', 'folder'], ['Vocabulary', 'vocabulary']];
+
+    // Walks a Space by name; null when a segment doesn't exist.
+    function resolve(space, segs) {
+      var sp = rootOf(space);
+      if (!sp) return null;
+      var list = sp.tree, node = null;
+      for (var i = 0; i < segs.length; i++) {
+        if (!list) return null;
+        node = null;
+        for (var j = 0; j < list.length; j++) { if (list[j].name === segs[i]) node = list[j]; }
+        if (!node) return null;
+        list = node.children;
+      }
+      return { node: node, children: node ? node.children : sp.tree };
+    }
+
+    // Every in-content jump is a plain hash link: Back / Forward just work.
+    function enc(parts) { return parts.map(encodeURIComponent).join('/'); }
+    function href(item, segs) { return '#/' + enc([current, item].concat(segs || [])); }
+    // Where an asset's title leads. CMS has no detail screen: the title
+    // opens the editor (as the product does). A site's Documents and Media
+    // opens the file's detail.
+    function assetHref(item, path, n) {
+      return href(item, current === 'cms' && !n.children ? path.concat(['edit']) : path);
+    }
+
+    function statusLabel(status, small) {
+      return status ? '<span class="label' + (small ? ' label--sm' : '') + ' label--' + STATUS_TONE[status] + '">' + esc(status) + '</span>' : '';
+    }
+    var MORE = '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions">' + icon('ellipsis-v') + '</button>';
+
+    // Rows on screen that carry an actions menu (CMS assets); one group per
+    // list, which is the set the View modal walks.
+    var ROWS = [], rowGroup = 0;
+    function rowMenu(space, path, n, g) {
+      if (current !== 'cms' || n.children) return MORE;
+      ROWS.push({ space: space, path: path, n: n, g: g });
+      return '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions" aria-haspopup="true" data-row-menu="' + (ROWS.length - 1) + '">' + icon('ellipsis-v') + '</button>';
+    }
+    function assetRows(space, segs, nodes, showSpace) {
+      var g = ++rowGroup;
+      return nodes.map(function (n) {
+        var path = n.path || segs.concat([n.name]);
+        return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
+          '<a class="table__title" href="' + assetHref(n.space || space, path, n) + '">' + esc(n.name) + '</a></span></td>' +
+          (showSpace ? '<td>' + esc(n.space) + '</td>' : '') +
+          '<td>' + esc(n.type) + '</td><td>' + esc(n.author) + '</td><td>' + esc(n.modified || '') + '</td>' +
+          '<td>' + statusLabel(n.status, true) + '</td>' +
+          '<td class="table__cell--gutter">' + rowMenu(n.space || space, path, n, g) + '</td></tr>';
+      }).join('');
+    }
+    function assetTable(space, segs, nodes, showSpace) {
+      return '<div class="view-scroll"><table class="table"><thead><tr><th>Title</th>' + (showSpace ? '<th>Space</th>' : '') +
+        '<th>Type</th><th>Author</th><th>Modified</th><th>Status</th><th class="table__cell--gutter"></th></tr></thead>' +
+        '<tbody>' + assetRows(space, segs, nodes, showSpace) + '</tbody></table></div>';
+    }
+    function refNode(ref) {
+      var r = resolve(ref[0], ref.slice(1));
+      if (!r || !r.node) return null;
+      var n = {}; for (var k in r.node) n[k] = r.node[k];
+      n.space = ref[0]; n.path = ref.slice(1);
+      return n;
+    }
+
+    // Breadcrumb: Space (sticker) / folder / … / current folder. Only for
+    // the containers you navigate through — always in the content, never in
+    // the Top Bar, and gone once an item is open.
+    function crumbs(space, segs) {
+      var sp = SPACES[space];
+      // Same outline sticker as the Side Menu item, so the two read as one.
+      var stick = '<span class="sticker sticker--outline sticker--' + sp.tone + ' space-sticker" data-initial="' + esc(sp.initial) + '" aria-hidden="true"></span>';
+      // Sticker in its own <li>, as the kit's CMS Breadcrumb expects.
+      var parts = [space].concat(segs), html = '<ol class="cms-breadcrumb"><li>' + stick + '</li>';
+      parts.forEach(function (name, i) {
+        var last = i === parts.length - 1;
+        html += '<li class="cms-breadcrumb__item"' + (last ? ' aria-current="page"' : '') + '>' +
+          (last ? '<span>' + esc(name) + '</span><button class="cms-breadcrumb__action" type="button" aria-label="More actions">' + icon('ellipsis-v', 'lexicon-icon-sm') + '</button>'
+                : '<a href="' + href(space, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('slash', 'cms-breadcrumb__sep')) +
+          '</li>';
+      });
+      return '<nav class="view-bar" aria-label="Breadcrumb">' + html + '</ol></nav>';
+    }
+
+    // Documents and Media keeps the kit's regular Breadcrumb with a neutral
+    // "Home" root, below the toolbar — as DXP does.
+    function dlCrumbs(item, segs) {
+      var parts = ['Home'].concat(segs);
+      return '<nav aria-label="Breadcrumb"><ol class="breadcrumb">' + parts.map(function (name, i) {
+        return i === parts.length - 1 ? '<li aria-current="page">' + esc(name) + '</li>'
+          : '<li><a href="' + href(item, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('angle-right', 'breadcrumb__sep') + '</li>';
+      }).join('') + '</ol></nav>';
+    }
+
+    var TOOLBAR =
+      '<div class="management-toolbar"><div class="management-toolbar__bar">' +
+        '<button class="btn btn--borderless btn--sm" type="button">' + icon('filter') + 'Filter' + icon('caret-bottom') + '</button>' +
+        '<button class="btn btn--borderless btn--sm" type="button">' + icon('order-list-down') + 'Order' + icon('caret-bottom') + '</button>' +
+        '<div class="management-toolbar__search"><div class="search">' +
+          '<input class="input__field search__field" type="search" placeholder="Search">' +
+          '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button>' +
+        '</div></div>' +
+        '<button class="btn btn--borderless btn--sm" type="button" aria-label="Switch view">' + icon('list') + icon('caret-double') + '</button>' +
+        '<button class="btn btn--primary btn--sm" type="button">New' + icon('caret-bottom') + '</button>' +
+      '</div></div>';
+
+    // Case · Hierarchy
+    function folderView(space, segs, children) {
+      var body = children.length ? assetTable(space, segs, children)
+        : '<div class="empty-state empty-state--sm"><h2 class="empty-state__title">This folder is empty</h2>' +
+          '<p class="empty-state__text">Create or upload an asset to get started.</p></div>';
+      // Space root: no breadcrumb — a single crumb would just repeat the Top
+      // Bar title. It appears from the first folder down.
+      if (!SPACES[space] || current !== 'cms') return TOOLBAR + '<div class="view view--list">' + dlCrumbs(space, segs) + body + '</div>';
+      return (segs.length ? crumbs(space, segs) : '') + TOOLBAR + '<div class="view view--list">' + body + '</div>';
+    }
+
+    // Case · Detail
+    function detailView(space, segs, n) {
+      var file = !!n.size;
+      var preview = file
+        ? '<div class="detail-preview detail-preview--file">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>'
+        : '<div class="detail-preview"><p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
+          '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
+      var inSpace = current === 'cms';
+      var props = [['Type', n.type]].concat(inSpace ? [['Space', space]] : [], [['Location', [inSpace ? space : 'Home'].concat(segs.slice(0, -1)).join(' / ')], ['Author', n.author], ['Modified', n.modified], ['Version', '1.2']]);
+      if (file) props.push(['Size', n.size]);
+      return '<div class="view">' +
+          '<div class="detail-head">' +
+            '<div class="detail-head__main">' +
+              '<div class="detail-meta">' + statusLabel(n.status) + '<span>' + esc(n.type) + '</span><span aria-hidden="true">·</span><span>Modified ' + esc(n.modified) + ' by ' + esc(n.author) + '</span></div></div>' +
+            '<div class="detail-head__actions">' +
+              '<a class="btn btn--secondary btn--sm" href="' + href(space, segs.concat(EDIT)) + '">Edit</a>' +
+              '<button class="btn btn--secondary btn--sm" type="button">' + (file ? 'Download' : 'Share') + '</button>' + MORE +
+            '</div>' +
+          '</div>' +
+          '<nav class="tabs" role="tablist">' +
+            '<button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Details</button>' +
+            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Versions</button>' +
+            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Usages</button>' +
+          '</nav>' +
+          '<div class="detail-body">' + preview +
+            '<dl class="detail-props">' + props.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Case · Edit: a form on its own. No tabs, no breadcrumb, no navigation;
+    // the Top Bar carries Back, the item's name and the editing actions.
+    var EDIT = 'edit';
+    function field(label, control, required) {
+      return '<div class="input"><label class="input__label">' + label + (required ? ' <span class="input__required">*</span>' : '') + '</label>' + control + '</div>';
+    }
+    function editView(n) {
+      var file = !!n.size;
+      return '<div class="view"><section class="sheet">' +
+          field('Title', '<input class="input__field" type="text" value="' + esc(n.name) + '">', true) +
+          (file
+            ? field('File', '<div class="edit-file">' + icon(n.icon, 'lexicon-icon-lg') + '<span class="edit-file__name">' + esc(n.name) + ' · ' + esc(n.size) + '</span>' +
+                '<button class="btn btn--secondary btn--sm" type="button">Replace</button></div>')
+            : field('Content', '<textarea class="input__field input__field--textarea">' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</textarea>', true)) +
+          field('Description', '<textarea class="input__field input__field--textarea"></textarea>') +
+        '</section></div>';
+    }
+
+    // Case · Home (CMS): welcome + search, quick actions, recent assets, tasks.
+    function homeView() {
+      function head(title, target) {
+        return '<div class="cms-home__section-head"><h2 class="cms-home__section-title">' + title + '</h2>' +
+               (target ? '<a class="btn btn--link btn--sm" href="' + href(target) + '">View All</a>' : '') + '</div>';
+      }
+      var tasks = TASKS.map(function (t) {
+        var n = refNode(t.ref);
+        return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
+          '<a class="table__title" href="' + assetHref(n.space, n.path, n) + '">' + esc(t.step + ': ' + n.name) + '</a></span></td>' +
+          '<td>' + esc(n.space) + '</td><td>' + esc(n.author) + '</td><td>' + esc(t.due) + '</td>' +
+          '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+      }).join('');
+      return '<div class="view">' +
+        '<div class="cms-home__hero"><h1 class="cms-home__welcome">Welcome, Lukas!</h1>' +
+          '<div class="search cms-home__search"><input class="input__field search__field" type="search" placeholder="Search">' +
+          '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button></div></div>' +
+        '<section class="cms-home__section">' + head('Quick Actions') +
+          '<div class="cms-home__actions">' + QUICK_ACTIONS.map(function (q) {
+            return '<button class="btn btn--secondary" type="button">' + icon(q[1]) + esc(q[0]) + '</button>';
+          }).join('') + '</div></section>' +
+        '<section class="cms-home__section">' + head('Recent Assets', 'All') +
+          assetTable(null, [], RECENT.map(refNode), true) + '</section>' +
+        '<section class="cms-home__section">' + head('My Tasks') +
+          '<div class="view-scroll"><table class="table"><thead><tr><th>Task</th><th>Space</th><th>Author</th><th>Due Date</th><th class="table__cell--gutter"></th></tr></thead>' +
+          '<tbody>' + tasks + '</tbody></table></div></section>' +
+      '</div>';
+    }
+
+    // Real content exists for CMS Home and the Spaces; null → placeholder.
+    function viewHtml(label, segs) {
+      if (inDlib(label)) return dlibView(segs);
+      if (current === 'applications' && label === 'Home') return appsHome();
+      if (current === 'cms' && label === 'Home') return homeView();
+      if (!rootOf(label)) return null;
+      var r = resolve(label, segs);
+      if (!r) { segs.length = 0; r = resolve(label, segs); }   // unknown path → Space root
+      return r.children ? folderView(label, segs, r.children) : detailView(label, segs, r.node);
+    }
+
+    // Detail tabs: visual only.
+    $('page-view').addEventListener('click', function (e) {
+      var tab = e.target.closest('.tabs__tab');
+      if (!tab) return;
+      tab.parentElement.querySelectorAll('.tabs__tab').forEach(function (t) {
+        t.classList.toggle('is-active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+    });
+
+    // ── Applications · Home ──────────────────────────────────────
+    // The product's own app illustrations; apps without one fall back to
+    // their Lexicon icon (as the product does).
+    var APP_ART = { 'Announcements and Alerts': 'announcements', 'Design Libraries': 'design-libraries', 'Launches': 'launches',
+      'Process Builder': 'process-builder', 'Workflow Metrics': 'workflow-metrics', 'Submissions': 'submissions',
+      'Blueprints': 'blueprints', 'Synonyms': 'synonyms', 'Result Rankings': 'result-rankings', 'Client Extensions': 'client-extensions',
+      'Asset Libraries': 'asset-libraries', 'Content Dashboard': 'content-dashboard', 'Publications': 'publications' };
+    function appsHome() {
+      var env = ENVS[current];
+      var tile = function (it) {
+        var art = APP_ART[it[0]];
+        return '<a class="app-tile" href="' + href(it[0]) + '"><span class="app-tile__icon">' +
+          (art ? '<img src="img/applications-home/' + art + '.svg" alt="">' : icon(it[1], 'lexicon-icon-lg')) + '</span><span>' + esc(it[0]) + '</span></a>';
+      };
+      return '<div class="apps-home"><div class="apps-home__head"><img src="' + env.img.replace('-20.svg', '-40.svg') + '" alt=""><h1 class="apps-home__title">' + esc(env.label) + '</h1></div>' +
+        env.nav.filter(function (n) { return n.items; }).map(function (n) {
+          var items = n.items.filter(function (it) { return it[0] !== 'Home'; });
+          return '<section class="apps-home__section">' + (n.group ? '<h2 class="apps-home__label">' + esc(n.group) + '</h2>' : '') +
+            '<div class="apps-home__grid">' + items.map(tile).join('') + '</div></section>';
+        }).join('') + '</div>';
+    }
+
+    // ── Applications · Design Libraries ──────────────────────────
+    // Route: Design Libraries / library / fragment set / fragment.
+    var DLIB = 'Design Libraries';
+    function FS(name, fragments, modified) { return { name: name, type: 'Fragment Set', icon: 'squares', color: 'pink', author: 'Lukas Kyle', modified: modified, fragments: fragments }; }
+    function DA(name, type, ic, modified) { return { name: name, type: type, icon: ic, color: type === 'Style Book' ? 'purple' : 'blue', author: 'Marta Ruiz', modified: modified }; }
+    var LIBS = [
+      { name: 'Federation Design Library', author: 'Lukas Kyle', modified: '2 hours ago', assets: [
+        DA('Federation Page Templates', 'Page Template Set', 'page-template', 'Dec 9, 2026'),
+        DA('Federation Style Book', 'Style Book', 'book', 'Dec 2, 2026'),
+        FS('Federation Common', [['Federation Header', 8, 'Approved'], ['Federation Hero', 8, 'Approved'], ['Federation Cards', 8, 'Approved']], '2 hours ago'),
+        FS('Federation Forms', [['Contact Form', 3, 'Approved'], ['Newsletter Sign-Up', 1, 'Draft']], 'Yesterday'),
+        DA('Article', 'Display Page Template', 'web-content', 'Nov 18, 2026'),
+        DA('Federation Master', 'Master Page', 'page', 'Nov 18, 2026')
+      ] },
+      { name: 'Brand Design Library', author: 'Marta Ruiz', modified: 'Dec 4, 2026', assets: [
+        DA('Brand Style Book', 'Style Book', 'book', 'Dec 4, 2026'),
+        FS('Brand Basics', [['Brand Banner', 12, 'Approved'], ['Brand Footer', 12, 'Approved']], 'Dec 4, 2026')
+      ] },
+      { name: 'Campaign Design Library', author: 'Arnold Daves', modified: 'Oct 21, 2026', assets: [] }
+    ];
+    function byName(list, name) { for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i]; return null; }
+    function crumbList(segs) {
+      var parts = [DLIB].concat(segs);
+      return '<ol class="breadcrumb">' + parts.map(function (name, i) {
+        return i === parts.length - 1 ? '<li aria-current="page">' + esc(name) + '</li>'
+          : '<li><a href="' + href(DLIB, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('angle-right', 'breadcrumb__sep') + '</li>';
+      }).join('') + '</ol>';
+    }
+    var CHECK = '<label class="checkbox" aria-label="Select"><input type="checkbox" class="checkbox__input"><span class="checkbox__box">' +
+      '<svg class="checkbox__icon checkbox__icon--check"><use href="#check-small"></use></svg><svg class="checkbox__icon checkbox__icon--hr"><use href="#hr"></use></svg></span></label>';
+    function dlibTable(heads, rows) {
+      return '<div class="view-scroll"><table class="table"><thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
+        '<th class="table__cell--gutter"></th></tr></thead><tbody>' + rows.map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    // 1 · Libraries
+    function dlibList() {
+      return TOOLBAR + '<div class="view view--list">' + dlibTable(['Title', 'Author', 'Modified'], LIBS.map(function (l) {
+        return ['<span class="dlib-cell"><span class="sticker dlib-ico dlib-ico--library" aria-hidden="true">' + icon('books') + '</span>' +
+          '<a class="table__title" href="' + href(DLIB, [l.name]) + '">' + esc(l.name) + '</a></span>', esc(l.author), esc(l.modified)];
+      })) + '</div>';
+    }
+    // 2 · One library: breadcrumb in the content, Design Assets + Members + Connected Sites.
+    function dlibLibrary(lib) {
+      var assets = lib.assets.length
+        ? dlibTable(['Title', 'Author', 'Type', 'Modified'], lib.assets.map(function (a) {
+            var title = a.fragments ? '<a class="table__title" href="' + href(DLIB, [lib.name, a.name]) + '">' + esc(a.name) + '</a>' : '<span class="table__title">' + esc(a.name) + '</span>';
+            return ['<span class="dlib-cell"><span class="sticker dlib-ico dlib-ico--' + a.color + '" aria-hidden="true">' + icon(a.icon) + '</span>' + title + '</span>', esc(a.author), esc(a.type), esc(a.modified)];
+          }))
+        : '<div class="empty-state empty-state--sm"><h2 class="empty-state__title">No Design Resources Yet</h2></div>';
+      return '<nav class="dlib-bar" aria-label="Breadcrumb">' + crumbList([lib.name]) + MORE + '</nav>' +
+        '<div class="view view--list"><div class="dlib-library">' +
+          '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Design Assets</h2>' +
+            '<button class="btn btn--primary btn--sm" type="button">' + icon('plus') + 'Add Asset</button></div>' + assets + '</section>' +
+          '<div class="dlib-side">' +
+            '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Members</h2></div>' +
+              '<nav class="tabs" role="tablist"><button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Users</button>' +
+              '<button class="tabs__tab" role="tab" aria-selected="false" type="button">User Groups</button></nav>' +
+              '<p class="dlib-muted">Lukas Kyle, Marta Ruiz and Arnold Daves</p></section>' +
+            '<section class="sheet dlib-sheet"><div class="dlib-head"><h2 class="dlib-head__title">Connected Sites</h2></div>' +
+              '<p class="dlib-muted">Site Test</p></section>' +
+          '</div></div></div>';
+    }
+    // 3 · Fragment set
+    function dlibSet(lib, set) {
+      return '<nav class="dlib-bar" aria-label="Breadcrumb">' + crumbList([lib.name, set.name]) + '</nav>' +
+        '<div class="view view--list"><section class="sheet dlib-sheet">' +
+        '<div class="dlib-head"><h2 class="dlib-head__title">' + esc(set.name) + MORE + '</h2></div>' +
+        '<nav class="tabs" role="tablist"><button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Fragments</button>' +
+          '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Resources</button></nav>' +
+        '<div class="dlib-toolbar">' + CHECK +
+          '<button class="btn btn--borderless btn--sm" type="button">' + icon('order-list-down') + 'Order' + icon('caret-bottom') + '</button>' +
+          '<div class="search"><input class="input__field search__field" type="search" placeholder="Search for">' +
+            '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button></div>' +
+          '<button class="btn btn--primary btn--sm" type="button">New</button></div>' +
+        '<div class="dlib-cards">' + set.fragments.map(function (f) {
+          return '<article class="card"><div class="card__media">' + icon('code', 'lexicon-icon-2xl') +
+              '<span class="dlib-card__check">' + CHECK + '</span>' +
+              '<span class="sticker dlib-ico dlib-ico--fragment dlib-card__sticker" aria-hidden="true">' + icon('code') + '</span></div>' +
+            '<div class="card__body"><h3 class="card__title"><a href="' + href(DLIB, [lib.name, set.name, f[0]]) + '">' + esc(f[0]) + '</a></h3>' +
+              '<p class="card__subtitle">' + f[1] + ' Usages</p>' + statusLabel(f[2], true) +
+              '<button class="card__menu" type="button" aria-label="More actions">' + icon('ellipsis-v') + '</button></div></article>';
+        }).join('') + '</div></section></div>';
+    }
+    // 4 · Fragment editor: Code | Configuration (save status and Publish
+    // live in the Top Bar).
+    // The Top Bar drops the navigation here (see showItem).
+    function dlibFragment(f) {
+      var slug = f[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      var pane = function (label, code) { return '<section class="frag-pane"><header class="frag-pane__head">' + label + '</header><pre class="frag-pane__code">' + esc(code) + '</pre></section>'; };
+      var size = function (label, ic) { return '<button class="btn btn--borderless btn--xs btn--icon" type="button" aria-label="' + label + '">' + icon(ic) + '</button>'; };
+      return '<div class="frag-toolbar"><nav class="tabs" role="tablist">' +
+          '<button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Code</button>' +
+          '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Configuration</button></nav>' +
+          '</div>' +
+        '<div class="frag-editor">' +
+          pane('HTML', '<div class="' + slug + '">\n  <h1 data-lfr-editable-id="title" data-lfr-editable-type="text">\n    ' + f[0] + '\n  </h1>\n</div>') +
+          pane('CSS', '.' + slug + ' {\n  padding: 2rem;\n}') +
+          pane('JavaScript', '// fragmentElement, configuration') +
+          '<section class="frag-pane"><header class="frag-pane__head">Preview<span class="frag-pane__sizes">' +
+            size('Desktop', 'desktop') + size('Tablet', 'tablet-portrait') + size('Portrait Phone', 'mobile-portrait') + size('Full Size', 'full-size') +
+            '</span></header><div class="frag-pane__preview"><h2 class="dlib-head__title">' + esc(f[0]) + '</h2></div></section>' +
+        '</div>';
+    }
+    function dlibView(segs) {
+      var lib = segs[0] ? byName(LIBS, segs[0]) : null;
+      var set = lib && segs[1] ? byName(lib.assets, segs[1]) : null;
+      if (set && !set.fragments) set = null;
+      var frag = null;
+      if (set && segs[2]) set.fragments.forEach(function (f) { if (f[0] === segs[2]) frag = f; });
+      segs.length = frag ? 3 : set ? 2 : lib ? 1 : 0;   // unknown tail → nearest known level
+      return frag ? dlibFragment(frag) : set ? dlibSet(lib, set) : lib ? dlibLibrary(lib) : dlibList();
+    }
+    function inDlib(label) { return current === 'applications' && label === DLIB; }
+
+    // ── CMS · View modal + Details panel ─────────────────────────
+    var PANEL_TABS = [['Details', 'info-circle'], ['Categorization', 'categories'], ['Performance', 'analytics'], ['Versions', 'time'], ['Comments', 'comments']];
+    function metaHtml(r) {
+      var n = r.n, file = !!n.size, ext = file ? n.name.split('.').pop().toUpperCase() : '';
+      var sp = SPACES[r.space];
+      var rows = [];
+      if (file) {
+        rows.push(['URL', '<span class="meta__url"><input class="input__field" type="text" disabled value="https://cms.example.com/documents/' + esc(encodeURIComponent(n.name)) + '">' +
+          '<button class="btn btn--secondary btn--icon" type="button" aria-label="Copy">' + icon('copy') + '</button></span>']);
+        rows.push(['Extension', esc(ext)], ['Size', esc(n.size)]);
+      }
+      rows.push(['Location', '<span class="meta__location"><span class="sticker sticker--sm sticker--outline sticker--' + sp.tone + '" aria-hidden="true">' + esc(sp.initial) + '</span>' +
+        esc([r.space].concat(r.path.slice(0, -1)).join(' › ')) + '</span>']);
+      rows.push(['Author', esc(n.author)], ['Created', esc(n.modified + ' by ' + n.author)], ['Modified', esc(n.modified)],
+                ['Expiration Date', 'Never Expire'], ['Review Date', 'Never Review']);
+      return (file ? '<div class="detail-preview detail-preview--file panel-thumb">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>' : '') +
+        '<header class="section section--sm"><h3 class="section__title">Metadata</h3></header>' +
+        '<dl class="meta">' + rows.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl>';
+    }
+    // Same panel in the list and inside the View modal.
+    function panelHtml(r) {
+      return '<header class="side-panel__header"><div class="panel-head">' +
+          '<span class="sticker sticker--outline sticker--info" aria-hidden="true">' + icon(r.n.icon) + '</span>' +
+          '<h2 class="side-panel__title panel-head__title">' + esc(r.n.name) + '</h2></div>' +
+          '<button class="btn btn--borderless btn--icon side-panel__close" type="button" aria-label="Close" data-panel-close>' + icon('times') + '</button></header>' +
+        '<nav class="tabs panel-tabs" role="tablist">' + PANEL_TABS.map(function (t, i) {
+          return '<span class="nav-tip"><button class="tabs__tab' + (i ? '' : ' is-active') + '" role="tab" type="button" aria-selected="' + !i + '" aria-label="' + t[0] + '">' + icon(t[1]) + '</button>' +
+            '<span class="tooltip tooltip--top nav-tip__bubble" role="tooltip">' + t[0] + '</span></span>';
+        }).join('') + '</nav>' +
+        '<div class="side-panel__body"><div data-pane="details">' + metaHtml(r) + '</div><p data-pane="other" hidden></p></div>';
+    }
+    function previewHtml(n) {
+      var tbtn = function (label, ic) { return '<button class="btn btn--translucent btn--sm btn--icon" type="button" aria-label="' + label + '">' + icon(ic) + '</button>'; };
+      if (!n.size) {
+        return '<div class="view-modal__preview view-modal__preview--content"><h3>' + esc(n.name) + '</h3>' +
+          '<p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
+          '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
+      }
+      var bar = n.icon === 'document-image'
+        ? tbtn('Zoom Out', 'hr') + '<span class="viewer-bar__text">100%</span>' + tbtn('Zoom In', 'plus')
+        : '<span class="viewer-bar__text">Page 1 / 4</span>' + tbtn('Page Above', 'caret-top') + tbtn('Page Below', 'caret-bottom') + tbtn('Expand', 'full-size');
+      return '<div class="view-modal__preview"><div class="view-modal__media' + (n.icon === 'document-image' ? '' : ' view-modal__media--page') + '">' + icon(n.icon, 'lexicon-icon-2xl') + '</div><div class="viewer-bar">' + bar + '</div></div>';
+    }
+
+    var vm = $('view-modal'), listDetails = $('list-details'), rowMenuEl = $('row-menu');
+    var viewState = null, menuRow = null, viewOpener = null;
+    function renderView() {
+      var r = viewState.list[viewState.i], many = viewState.list.length > 1;
+      vm.innerHTML = '<div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vm-title">' +
+        '<header class="modal__header"><h2 class="modal__title view-modal__title" id="vm-title">' + esc(r.n.name) + '</h2>' +
+          '<div class="view-modal__actions">' +
+            '<button class="btn btn--borderless btn--sm btn--icon' + (viewState.panel ? ' is-active' : '') + '" type="button" aria-label="Show Details" aria-pressed="' + viewState.panel + '" data-vm="info">' + icon('info-circle-open') + '</button>' +
+            (r.n.size ? '<a class="btn btn--primary btn--sm" href="#" data-vm="download">' + icon('download') + 'Download</a>' : '') +
+            '<button class="btn btn--borderless btn--sm btn--icon modal__close" type="button" aria-label="Close" data-vm="close">' + icon('times') + '</button>' +
+          '</div></header>' +
+        '<div class="modal__body"><div class="view-modal__stage">' + previewHtml(r.n) +
+          (many ? '<button class="btn btn--secondary btn--icon view-modal__nav view-modal__nav--prev" type="button" aria-label="Previous" data-vm="prev">' + icon('angle-left') + '</button>' +
+                  '<button class="btn btn--secondary btn--icon view-modal__nav view-modal__nav--next" type="button" aria-label="Next" data-vm="next">' + icon('angle-right') + '</button>' : '') +
+          '</div>' + (viewState.panel ? '<aside class="side-panel side-panel--lg" aria-label="Details">' + panelHtml(r) + '</aside>' : '') +
+        '</div>' +
+        '<footer class="modal__footer">' + (viewState.i + 1) + ' of ' + viewState.list.length + '</footer></div>';
+    }
+    function openView(row) {
+      closeDetails();
+      viewState = { list: ROWS.filter(function (x) { return x.g === row.g; }), i: 0, panel: false };
+      viewState.i = viewState.list.indexOf(row);
+      renderView();
+      vm.hidden = false;
+      vm.querySelector('[data-vm="close"]').focus();
+    }
+    function closeView() {
+      if (!viewState) return;
+      viewState = null; vm.hidden = true; vm.innerHTML = '';
+      if (viewOpener && document.contains(viewOpener)) viewOpener.focus();
+    }
+    function stepView(d) {
+      var n = viewState.list.length;
+      if (n < 2) return;
+      viewState.i = (viewState.i + d + n) % n;   // circular, as the product
+      renderView();
+    }
+    function openDetails(row) {
+      listDetails.innerHTML = panelHtml(row);
+      listDetails.hidden = false;
+      document.body.classList.add('has-details');
+    }
+    function closeDetails() {
+      listDetails.hidden = true; listDetails.innerHTML = '';
+      document.body.classList.remove('has-details');
+    }
+    function closeRowMenu() { rowMenuEl.hidden = true; }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var trigger = t.closest('[data-row-menu]');
+      if (trigger) {
+        var b = trigger.getBoundingClientRect();
+        menuRow = ROWS[+trigger.getAttribute('data-row-menu')];
+        viewOpener = trigger;
+        rowMenuEl.style.setProperty('--row-menu-top', (b.bottom + 4) + 'px');
+        rowMenuEl.style.setProperty('--row-menu-right', (window.innerWidth - b.right) + 'px');
+        $('row-menu-edit').setAttribute('href', href(menuRow.space, menuRow.path.concat(EDIT)));
+        rowMenuEl.hidden = false;
+        return;
+      }
+      var action = t.closest('[data-row-action]');
+      closeRowMenu();
+      if (action && menuRow) {
+        if (action.getAttribute('data-row-action') === 'view') openView(menuRow); else openDetails(menuRow);
+        return;
+      }
+      // Panel: close and (visual) tabs — in the list or inside the modal.
+      if (t.closest('[data-panel-close]')) {
+        if (t.closest('#view-modal')) { viewState.panel = false; renderView(); } else closeDetails();
+        return;
+      }
+      var tab = t.closest('.panel-tabs .tabs__tab');
+      if (tab) {
+        var panel = tab.closest('.side-panel'), label = tab.getAttribute('aria-label');
+        panel.querySelectorAll('.tabs__tab').forEach(function (x) { x.classList.toggle('is-active', x === tab); x.setAttribute('aria-selected', String(x === tab)); });
+        panel.querySelector('[data-pane="details"]').hidden = label !== 'Details';
+        var other = panel.querySelector('[data-pane="other"]');
+        other.hidden = label === 'Details'; other.textContent = label;
+        return;
+      }
+      var vmAct = t.closest('[data-vm]');
+      if (vmAct && viewState) {
+        var a = vmAct.getAttribute('data-vm');
+        if (a === 'download') e.preventDefault();
+        else if (a === 'close') closeView();
+        else if (a === 'info') { viewState.panel = !viewState.panel; renderView(); }
+        else stepView(a === 'prev' ? -1 : 1);
+        return;
+      }
+      if (t === vm) closeView();   // backdrop
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeRowMenu(); if (viewState) closeView(); else closeDetails(); return; }
+      if (!viewState || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') stepView(-1); else if (e.key === 'ArrowRight') stepView(1);
+    });
+    window.addEventListener('scroll', closeRowMenu, true);
+
+    // ── Route: environment / Side Menu item / path ───────────────
+    // location.hash is '#/<env>/<item>/<path…>'. The leading '/' keeps it
+    // from matching element ids (e.g. #side-menu is the aside).
+    var currentItem = null, currentSegs = [];
+
+    function parseHash() {
+      var p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+      });
+      return { env: p[0] || '', item: p[1] || '', segs: p.slice(2) };
+    }
+    function defaultLabel(env) {
+      var l = null;
+      env.nav.forEach(function (n) {
+        if (l) return;
+        if (n.items && n.active) l = n.active; else if (n.item && n.active) l = n.item;
+      });
+      return l;
+    }
+    // Apply first, then record it in the hash — the UI never depends on
+    // hashchange firing (some previews sandbox the URL).
+    function syncHash() {
+      var h = parseHash(), env = ENVS[current];
+      var item = h.item || (h.env ? defaultLabel(ENVS[h.env] || env) : '');
+      if (h.env === current && item === currentItem && h.segs.join('/') === currentSegs.join('/')) return;
+      if (!location.hash && current === DEFAULT_ENV && currentItem === defaultLabel(env) && !currentSegs.length) return;
+      try { location.hash = '/' + enc([current, currentItem].concat(currentSegs)); } catch (e) {}
+    }
+
     // Page reaction to a Side Menu selection: the Top Bar title follows via
     // data-follow-side-menu (navigation.js); here the page content follows.
-    function showItem(label) {
-      var env = ENVS[current];
-      var home = label === 'Home' && env;
-      $('page-body').classList.toggle('is-home', !!home);
-      $('page-title').textContent = label;
-      $('page-text').textContent = env ? env.label : '';
-      if (home) renderHome(env);
-    }
-    document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label); });
+    // Page titles that differ from the Side Menu label: the menu can lean on
+    // its group ("Assets › All"), the Top Bar can't.
+    var PAGE_TITLES = { 'cms': { 'All': 'All Assets' } };
+    function pageTitle(label) { return (PAGE_TITLES[current] || {})[label] || label; }
 
-    // Programmatic selection (environment switch): same path as a click.
-    function selectItem(item) {
+    // Detail: the open asset, or null while navigating. lastPlace is where
+    // Back returns to (the last non-detail screen seen in this visit).
+    // Edit is the asset's route plus a trailing 'edit' segment.
+    var fragEdit = false, navless = false;
+    var wasDetail = false;
+    var lastPlace = null, editing = false, detailKey = null, editFromDetail = false, pinnedBeforeEdit = false;
+    function assetAt(label, segs) {
+      var r = rootOf(label) ? resolve(label, segs) : null;
+      return r && r.node && !r.children ? r.node : null;
+    }
+    function assetSegs() { return editing ? currentSegs.slice(0, -1) : currentSegs; }
+    function openAsset() { return assetAt(currentItem, assetSegs()); }
+
+    function showItem(label, segs) {
+      var env = ENVS[current];
+      currentItem = label;
+      currentSegs = (segs || []).slice();
+      ROWS.length = 0; closeRowMenu(); closeDetails(); if (viewState) { viewOpener = null; closeView(); }
+      var wasNavless = navless;
+      var wasEditing = editing;
+      editing = currentSegs.length > 1 && currentSegs[currentSegs.length - 1] === EDIT && !!assetAt(label, currentSegs.slice(0, -1));
+      // CMS: an asset's own route (an old link) is its editor too.
+      if (!editing && current === 'cms' && assetAt(label, currentSegs)) { currentSegs.push(EDIT); editing = true; }
+      var key = label + '/' + assetSegs().join('/');
+      // Can Back simply step back in history? From the detail (site) or
+      // from any screen seen in this visit (CMS, where there is no detail).
+      if (editing && !wasEditing) editFromDetail = current === 'cms' ? !!lastPlace : detailKey === key;
+      var html = !env ? null : editing ? editView(openAsset()) : viewHtml(label, currentSegs);
+      // Top Bar: the Side Menu item while navigating; Back + the item's own
+      // name once it's open (the menu keeps marking its Space).
+      var asset = openAsset();
+      detailKey = asset && !editing ? key : null;
+      document.body.classList.toggle('is-detail', !!asset && !editing);
+
+      // Design Libraries: only the fragment editor drops the navigation.
+      fragEdit = inDlib(label) && currentSegs.length === 3;
+      navless = editing || fragEdit;
+      document.body.classList.toggle('is-frag-edit', fragEdit);
+      // Editing hides the Side Menu; it comes back as it was on the way out.
+      // Coming back from edit or detail, the pointer is still where Back
+      // was — on or next to the toggle. Hover only counts once the user
+      // moves onto the toggle, so the Side Menu doesn't jump out on the way back.
+      if ((wasNavless && !navless) || (document.body.classList.contains('is-detail') === false && wasDetail)) { if (window.LexiconNav && LexiconNav.holdPeek) LexiconNav.holdPeek(); }
+      wasDetail = document.body.classList.contains('is-detail');
+      document.body.classList.toggle('is-edit', navless);
+      if (navless !== wasNavless && window.LexiconNav) {
+        if (navless) { pinnedBeforeEdit = LexiconNav.isPinned(); LexiconNav.setPinned(false); }
+        else if (pinnedBeforeEdit) LexiconNav.setPinned(true);
+      }
+      document.body.classList.toggle('is-space-root', current === 'cms' && !!SPACES[label] && !currentSegs.length);
+      document.querySelector('.top-bar__title').textContent = fragEdit ? currentSegs[2] : asset ? asset.name : pageTitle(label);
+      if (!asset && !fragEdit) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
+      var main = document.querySelector('main'), view = $('page-view');
+      main.classList.toggle('has-view', !!html);
+      view.hidden = !html;
+      view.innerHTML = html || '';
+      main.scrollTop = 0;
+      if (!html) {
+        var home = label === 'Home' && env;
+        $('page-body').classList.toggle('is-home', !!home);
+        $('page-title').textContent = pageTitle(label);
+        $('page-text').textContent = env ? env.label : '';
+        if (home) renderHome(env);
+      }
+      syncHash();
+    }
+    document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label, []); });
+
+    // Back: where you came from; on a direct link, up to the parent folder.
+    // Leaving edit (Back, Cancel, Save, Publish) returns to where it was
+    // opened from: the detail in a site, the list or Home in CMS. On a
+    // direct link: the detail (site) or the parent folder (CMS).
+    function exitEdit() {
+      if (editFromDetail) history.back();
+      else location.replace('#/' + enc([current, currentItem].concat(current === 'cms' ? assetSegs().slice(0, -1) : assetSegs())));
+    }
+    document.querySelectorAll('[data-edit-exit]').forEach(function (b) { b.addEventListener('click', exitEdit); });
+    $('detail-back').addEventListener('click', function () {
+      if (editing) { exitEdit(); return; }
+      if (fragEdit) {   // back to the fragment set
+        var up = '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
+        if (lastPlace === up) history.back(); else location.replace('#' + up);
+        return;
+      }
+      location.hash = lastPlace || '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
+    });
+
+    function findItem(label) {
+      var found = null;
+      document.querySelectorAll('#sm-groups .side-menu__item').forEach(function (el) {
+        if (!found && el.textContent.trim() === label) found = el;
+      });
+      return found;
+    }
+
+    // Programmatic selection (environment switch, in-content link): same
+    // result as a click — the Top Bar always names the Side Menu item.
+    function selectItem(item, segs) {
       if (!item) return;
       document.querySelectorAll('#sm-groups .side-menu__item.is-active').forEach(function (el) { el.classList.remove('is-active'); });
       item.classList.add('is-active');
@@ -575,48 +1719,39 @@
       if (header) header.setAttribute('aria-expanded', 'true');
       var label = item.textContent.trim();
       document.querySelector('.top-bar__title').textContent = label;
-      showItem(label);
+      showItem(label, segs);
     }
 
     // ── Environment switch ───────────────────────────────────────
-    function apply(id, itemLabel) {
+    function apply(id, itemLabel, segs) {
       if (!ENVS[id]) id = DEFAULT_ENV;
       var env = ENVS[id];
-      var page = $('page-body');
-      page.classList.add('is-switching');
+      var fade = [$('page-body'), $('page-view')];
+      fade.forEach(function (el) { el.classList.add('is-switching'); });
       current = id;
       renderSideMenu(env);
       markActive();
-      var target = null;
-      if (itemLabel) {
-        document.querySelectorAll('#sm-groups .side-menu__item').forEach(function (el) {
-          if (!target && el.textContent.trim() === itemLabel) target = el;
-        });
-      }
+      var target = itemLabel ? findItem(itemLabel) : null;
       selectItem(target || document.querySelector('#sm-groups .side-menu__item.is-active') ||
-                 document.querySelector('#sm-groups .side-menu__item'));
+                 document.querySelector('#sm-groups .side-menu__item'), target ? segs : []);
       document.title = env.label + ' — Unified Navigation';
-      requestAnimationFrame(function () { page.classList.remove('is-switching'); });
+      requestAnimationFrame(function () { fade.forEach(function (el) { el.classList.remove('is-switching'); }); });
     }
+    function go(id, itemLabel) { apply(id, itemLabel); }
 
-    // Hash is '#/<env>' — the '/' keeps it from matching element ids
-    // (e.g. #side-menu is the aside) and triggering a jump-scroll.
-    function hashEnv() { return location.hash.replace(/^#\/?/, ''); }
-
-    // Apply first, then record it in the hash — the UI never depends on
-    // hashchange firing (some previews sandbox the URL). Back/Forward
-    // lands in hashchange, which skips the env we're already showing.
-    function go(id, itemLabel) {
-      apply(id, itemLabel);
-      if (hashEnv() !== id) { try { location.hash = '/' + id; } catch (e) {} }
-    }
+    // Back / Forward and in-content links land here; skip what's showing.
     window.addEventListener('hashchange', function () {
-      var h = hashEnv() || DEFAULT_ENV;
-      if (h !== current) apply(h);
+      var h = parseHash();
+      var id = ENVS[h.env] ? h.env : DEFAULT_ENV;
+      if (id !== current) { apply(id, h.item, h.segs); return; }
+      var label = h.item || defaultLabel(ENVS[id]);
+      if (label === currentItem && h.segs.join('/') === currentSegs.join('/')) return;
+      selectItem(findItem(label) || findItem(defaultLabel(ENVS[id])), h.segs);
     });
 
     renderMenu();
-    apply(hashEnv() || DEFAULT_ENV);
+    var start = parseHash();
+    apply(start.env || DEFAULT_ENV, start.item, start.segs);
   })();
 </script>
 

@@ -20,7 +20,10 @@
    Opt-in attributes:
      data-follow-side-menu on .top-bar__title → its text follows the chosen item.
 
-   API (window.LexiconNav): setPinned(bool) · isPinned() · refresh()
+   API (window.LexiconNav): setPinned(bool) · isPinned() · refresh() ·
+     holdPeek() — ignore the toggle's hover-peek until the pointer leaves it
+     (call it when the toggle reappears under a pointer that was already there).
+   The hover-peek waits 200ms on the toggle (hover intent); a click pins at once.
    ============================================================ */
 (function () {
   'use strict';
@@ -89,14 +92,42 @@
       if (menu === panel && mq.matches) { setPinned(false); body.classList.remove('side-menu-peek'); }
     });
 
-    if (!panel || !toggle) return { setPinned: function () {}, isPinned: function () { return false; } };
+    if (!panel || !toggle) return { setPinned: function () {}, isPinned: function () { return false; }, holdPeek: function () {} };
 
-    [toggle, panel].forEach(function (el) {
-      on(el, 'mouseenter', function () { cancelHide(); peek(true); });
-      on(el, 'mouseleave', scheduleHide);
+    // Hover intent: the toggle sits in a busy corner, so a pointer merely
+    // crossing it shouldn't open the panel — it has to rest there briefly.
+    // The panel itself reacts at once (entering it keeps the peek alive).
+    var PEEK_DELAY = 200, peekTimer = null, held = false;
+    on(toggle, 'mouseenter', function () {
+      cancelHide();
+      if (held) return;                        // see holdPeek()
+      clearTimeout(peekTimer);
+      peekTimer = setTimeout(function () { peek(true); }, PEEK_DELAY);
     });
+    on(toggle, 'mouseleave', function () { clearTimeout(peekTimer); held = false; scheduleHide(); });
+    on(panel, 'mouseenter', function () { cancelHide(); peek(true); });
+    on(panel, 'mouseleave', scheduleHide);
+
+    // holdPeek(): hover only counts as intent if the user moved the pointer
+    // onto the toggle. Call it when the toggle (re)appears under a pointer
+    // that was already there — e.g. coming back from a screen whose Back
+    // button sat in the same spot. The hover-peek is then ignored until the
+    // pointer leaves the toggle; if the pointer turns out to be elsewhere,
+    // the hold is dropped on its first move. Click and tooltip are unaffected.
+    function holdPeek() {
+      held = true;
+      clearTimeout(peekTimer);
+      body.classList.remove('side-menu-peek');
+      var release = function (e) {
+        document.removeEventListener('mousemove', release, true);
+        var r = toggle.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) held = false;
+      };
+      document.addEventListener('mousemove', release, true);
+    }
 
     on(toggle, 'click', function (e) {
+      clearTimeout(peekTimer);
       if (pinned()) {
         setPinned(false);
         // Pointer still over trigger/panel → degrade to overlay, don't vanish.
@@ -143,7 +174,7 @@
     }
 
     syncToggle();
-    return { setPinned: setPinned, isPinned: pinned };
+    return { setPinned: setPinned, isPinned: pinned, holdPeek: holdPeek };
   }
 
   // ── Side Menu user menu (footer, opens upward) ───────────────────
@@ -230,13 +261,14 @@
     });
   }
 
-  var api = { setPinned: function () {}, isPinned: function () { return false; } };
+  var api = { setPinned: function () {}, isPinned: function () { return false; }, holdPeek: function () {} };
 
   function init() {
     body = document.body;
     var side = initSideMenu();
     api.setPinned = side.setPinned;
     api.isPinned = side.isPinned;
+    api.holdPeek = side.holdPeek;
     initUserMenus();
     initScrollShadows();
     initGlobalMenus();
@@ -244,6 +276,7 @@
 
   window.LexiconNav = {
     setPinned: function (v) { api.setPinned(v); },
+    holdPeek: function () { api.holdPeek(); },
     isPinned: function () { return api.isPinned(); },
     // Call after re-rendering Side Menu content (updates scroll shadows).
     refresh: function () { refreshers.forEach(function (fn) { fn(); }); }

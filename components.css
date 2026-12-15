@@ -5425,7 +5425,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--rounded-lg);
+  border-radius: var(--rounded-md);   /* kit button radius — lg (16px) turns 32px into a circle */
   color: var(--color-secondary);
   cursor: pointer;
   display: inline-flex;
@@ -5455,7 +5455,7 @@
    dissolves beneath a stationary button. Closed → menu icon; peeked →
    brand at rest, menu icon on hover/focus; pinned → menu icon + active fill. */
 .top-bar__toggle-wrap { position: relative; z-index: 60; }
-.top-bar__brand { background: transparent; border-radius: var(--rounded-lg); display: none; }
+.top-bar__brand { background: transparent; border-radius: var(--rounded-md); display: none; }
 /* Product icons / vector logos: 20px artwork centred (site photos fill). */
 .top-bar__brand--contain > img { height: var(--spacing-6); object-fit: contain; width: var(--spacing-6); }
 .top-bar__brand--global { background: var(--blue-l5); color: var(--color-primary); }
@@ -5541,7 +5541,6 @@
   gap: var(--spacing-2);
   margin-left: auto;
 }
-.side-menu__actions .btn { border-radius: var(--rounded-lg); }
 /* Close: visually-hidden-focusable — first Tab stop, shown only on keyboard focus. */
 .side-menu__close { order: 1; }
 .side-menu__close:not(:focus-visible) { opacity: 0; pointer-events: none; position: absolute; }
@@ -5664,7 +5663,7 @@
   appearance: none;
   background: none;
   border: 0;
-  border-radius: var(--rounded-lg);
+  border-radius: var(--rounded-md);
   color: var(--color-dark);
   cursor: pointer;
   display: inline-flex;
