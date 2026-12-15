@@ -449,7 +449,17 @@
     .panel-head { align-items: center; display: flex; flex: 1; gap: var(--spacing-3); min-width: 0; }
     .panel-head__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .panel-tabs { flex-shrink: 0; padding: 0 var(--spacing-5); }
-    .panel-thumb { margin-bottom: var(--spacing-5); min-height: calc(5 * var(--spacing-9)); }
+    .panel-thumb {
+      align-items: center;
+      background: var(--color-light-l1);
+      border: 1px solid var(--color-secondary-l3);
+      border-radius: var(--rounded-lg);
+      color: var(--color-secondary);
+      display: flex;
+      justify-content: center;
+      margin-bottom: var(--spacing-5);
+      min-height: calc(5 * var(--spacing-9));
+    }
     .meta { margin: var(--spacing-4) 0 0; }
     .meta dt { font-weight: var(--font-weight-bold); }
     .meta dd { margin: 0 0 var(--spacing-5); }
@@ -473,59 +483,60 @@
     .edit-file { align-items: center; display: flex; gap: var(--spacing-4); }
     .edit-file__name { flex: 1; min-width: 0; }
 
-    .detail-head {
+    /* Detail (site · Documents and Media), as DXP ships it today: a second
+       bar under the Top Bar repeats the file name and carries its actions.
+       Kept on purpose until we see how much of it can move up. */
+    .detail-bar {
       align-items: center;
+      border-bottom: 1px solid var(--color-secondary-l3);
       display: flex;
-      flex-wrap: wrap;
       gap: var(--spacing-5);
       justify-content: space-between;
+      min-height: var(--top-bar-height);
+      padding: var(--spacing-3) var(--spacing-6);
     }
-    .detail-head__main { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
-    .detail-head__actions { align-items: center; display: flex; gap: var(--spacing-3); }
-    .detail-head__actions a.btn { text-decoration: none; }
-    .detail-meta {
-      align-items: center;
-      color: var(--color-secondary);
-      display: flex;
-      flex-wrap: wrap;
-      font-size: var(--font-size-base);
-      gap: var(--spacing-3);
-    }
-    .detail-body {
-      display: grid;
-      gap: var(--spacing-7);
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    }
-    @media (max-width: 991px) {
-      .detail-body { grid-template-columns: minmax(0, 1fr); }
-    }
-    .detail-preview {
-      background: var(--color-light-l1);
-      border: 1px solid var(--color-secondary-l3);
-      border-radius: var(--rounded-lg);
+    .detail-bar__title {
       color: var(--color-dark);
-      font-size: var(--font-size-md);
-      line-height: var(--line-height-base);
-      min-height: calc(7 * var(--spacing-10));
-      padding: var(--spacing-7);
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .detail-preview p { margin: 0 0 var(--spacing-5); }
-    .detail-preview--file {
+    .detail-bar__actions { align-items: center; display: flex; flex-shrink: 0; gap: var(--spacing-3); }
+    .detail-stage {
       align-items: center;
-      color: var(--color-secondary);
       display: flex;
       justify-content: center;
+      min-height: calc(9 * var(--spacing-10));
+      padding: var(--spacing-7) var(--spacing-6) calc(var(--spacing-10) + var(--spacing-6));
+      position: relative;
     }
-    .detail-props {
-      align-content: start;
-      display: grid;
+    .detail-stage .view-modal__preview { display: contents; }
+    .detail-stage .view-modal__media--page { height: calc(8 * var(--spacing-10)); }
+    .detail-comments {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-5);
+      margin: 0 auto;
+      max-width: calc(24 * var(--spacing-10));
+      padding: 0 var(--spacing-6) var(--spacing-9);
+      width: 100%;
+    }
+    .detail-comments__head { align-items: center; display: flex; justify-content: space-between; }
+    .detail-comments__count {
+      color: var(--color-secondary);
       font-size: var(--font-size-base);
-      gap: var(--spacing-3) var(--spacing-5);
-      grid-template-columns: auto minmax(0, 1fr);
+      font-weight: var(--font-weight-bold);
       margin: 0;
+      text-transform: uppercase;
     }
-    .detail-props dt { color: var(--color-secondary); }
-    .detail-props dd { color: var(--color-dark); margin: 0; overflow-wrap: anywhere; }
+    .detail-comments__form { align-items: flex-start; display: flex; gap: var(--spacing-4); }
+    .detail-comments__form .input__field { flex: 1; }
+    /* The detail's ⋮ reuses the row menu with only Edit. */
+    .row-menu--edit-only li:not(:first-child) { display: none; }
   </style>
 </head>
 <body>
@@ -1206,32 +1217,24 @@
 
     // Case · Detail
     function detailView(space, segs, n) {
-      var file = !!n.size;
-      var preview = file
-        ? '<div class="detail-preview detail-preview--file">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>'
-        : '<div class="detail-preview"><p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
-          '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
-      var inSpace = current === 'cms';
-      var props = [['Type', n.type]].concat(inSpace ? [['Space', space]] : [], [['Location', [inSpace ? space : 'Home'].concat(segs.slice(0, -1)).join(' / ')], ['Author', n.author], ['Modified', n.modified], ['Version', '1.2']]);
-      if (file) props.push(['Size', n.size]);
-      return '<div class="view">' +
-          '<div class="detail-head">' +
-            '<div class="detail-head__main">' +
-              '<div class="detail-meta">' + statusLabel(n.status) + '<span>' + esc(n.type) + '</span><span aria-hidden="true">·</span><span>Modified ' + esc(n.modified) + ' by ' + esc(n.author) + '</span></div></div>' +
-            '<div class="detail-head__actions">' +
-              '<a class="btn btn--secondary btn--sm" href="' + href(space, segs.concat(EDIT)) + '">Edit</a>' +
-              '<button class="btn btn--secondary btn--sm" type="button">' + (file ? 'Download' : 'Share') + '</button>' + MORE +
-            '</div>' +
+      ROWS.push({ space: space, path: segs, n: n, g: 0 });
+      var row = ROWS.length - 1;
+      return '<div class="detail-bar">' +
+          '<h1 class="detail-bar__title">' + esc(n.name) + '</h1>' +
+          '<div class="detail-bar__actions">' +
+            '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="Info" aria-pressed="false" data-detail-info="' + row + '">' + icon('info-circle-open') + '</button>' +
+            '<button class="btn btn--secondary btn--sm" type="button">Share</button>' +
+            '<button class="btn btn--primary btn--sm" type="button">' + icon('download') + 'Download</button>' +
+            '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions" aria-haspopup="true" data-row-menu="' + row + '" data-row-menu-only="edit">' + icon('ellipsis-v') + '</button>' +
           '</div>' +
-          '<nav class="tabs" role="tablist">' +
-            '<button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Details</button>' +
-            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Versions</button>' +
-            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Usages</button>' +
-          '</nav>' +
-          '<div class="detail-body">' + preview +
-            '<dl class="detail-props">' + props.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' +
-          '</div>' +
-        '</div>';
+        '</div>' +
+        '<div class="detail-stage">' + previewHtml(n) + '</div>' +
+        '<section class="detail-comments">' +
+          '<div class="detail-comments__head"><h2 class="detail-comments__count">0 Comments</h2>' +
+            '<button class="btn btn--secondary btn--sm" type="button">Subscribe</button></div>' +
+          '<div class="detail-comments__form"><span class="sticker sticker--circle sticker--outline sticker--secondary" aria-hidden="true">' + icon('user') + '</span>' +
+            '<textarea class="input__field input__field--textarea" placeholder="Type your comment here." aria-label="Comment"></textarea></div>' +
+        '</section>';
     }
 
     // Case · Edit: a form on its own. No tabs, no breadcrumb, no navigation;
@@ -1451,11 +1454,12 @@
           '<button class="btn btn--secondary btn--icon" type="button" aria-label="Copy">' + icon('copy') + '</button></span>']);
         rows.push(['Extension', esc(ext)], ['Size', esc(n.size)]);
       }
-      rows.push(['Location', '<span class="meta__location"><span class="sticker sticker--sm sticker--outline sticker--' + sp.tone + '" aria-hidden="true">' + esc(sp.initial) + '</span>' +
-        esc([r.space].concat(r.path.slice(0, -1)).join(' › ')) + '</span>']);
+      // A Space carries its sticker; a site's Documents and Media starts at Home.
+      rows.push(['Location', '<span class="meta__location">' + (sp ? '<span class="sticker sticker--sm sticker--outline sticker--' + sp.tone + '" aria-hidden="true">' + esc(sp.initial) + '</span>' : '') +
+        esc([sp ? r.space : 'Home'].concat(r.path.slice(0, -1)).join(' › ')) + '</span>']);
       rows.push(['Author', esc(n.author)], ['Created', esc(n.modified + ' by ' + n.author)], ['Modified', esc(n.modified)],
                 ['Expiration Date', 'Never Expire'], ['Review Date', 'Never Review']);
-      return (file ? '<div class="detail-preview detail-preview--file panel-thumb">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>' : '') +
+      return (file ? '<div class="panel-thumb">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>' : '') +
         '<header class="section section--sm"><h3 class="section__title">Metadata</h3></header>' +
         '<dl class="meta">' + rows.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl>';
     }
@@ -1529,6 +1533,8 @@
     function closeDetails() {
       listDetails.hidden = true; listDetails.innerHTML = '';
       document.body.classList.remove('has-details');
+      var info = document.querySelector('[data-detail-info]');
+      if (info) info.setAttribute('aria-pressed', 'false');
     }
     function closeRowMenu() { rowMenuEl.hidden = true; }
 
@@ -1542,11 +1548,19 @@
         rowMenuEl.style.setProperty('--row-menu-top', (b.bottom + 4) + 'px');
         rowMenuEl.style.setProperty('--row-menu-right', (window.innerWidth - b.right) + 'px');
         $('row-menu-edit').setAttribute('href', href(menuRow.space, menuRow.path.concat(EDIT)));
+        rowMenuEl.classList.toggle('row-menu--edit-only', trigger.hasAttribute('data-row-menu-only'));
         rowMenuEl.hidden = false;
         return;
       }
       var action = t.closest('[data-row-action]');
       closeRowMenu();
+      var info = t.closest('[data-detail-info]');
+      if (info) {
+        var open = !document.body.classList.contains('has-details');
+        if (open) openDetails(ROWS[+info.getAttribute('data-detail-info')]); else closeDetails();
+        info.setAttribute('aria-pressed', String(open));
+        return;
+      }
       if (action && menuRow) {
         if (action.getAttribute('data-row-action') === 'view') openView(menuRow); else openDetails(menuRow);
         return;
