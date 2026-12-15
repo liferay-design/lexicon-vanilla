@@ -160,11 +160,172 @@
 
     /* Environment switch: brief fade on the page so the jump reads as a
        context change. */
-    #page-body { transition: opacity 160ms ease; }
-    #page-body.is-switching { opacity: 0; }
+    #page-body, #page-view { transition: opacity 160ms ease; }
+    #page-body.is-switching, #page-view.is-switching { opacity: 0; }
     @media (prefers-reduced-motion: reduce) {
-      #page-body { transition: none; }
+      #page-body, #page-view { transition: none; }
     }
+
+    /* ── CMS navigation cases ──
+       Real content for CMS only (Home, Spaces): #page-view replaces the
+       centred placeholder. Three cases:
+         • Home      — welcome + search, quick actions, recent assets, tasks.
+         • Hierarchy — Space / folder / subfolder. The Top Bar keeps the
+                       Side Menu item (the Space); the breadcrumb grows here,
+                       from the first folder down (none at the Space root).
+         • Detail    — the end of the path, not one more level: no
+                       breadcrumb. The Top Bar keeps the toggle and shows
+                       Back + the item's name (body.is-detail); the Side
+                       Menu still marks the container (the Space). */
+    #page-view { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    #page-view[hidden] { display: none; }
+    main.has-view #page-body { display: none !important; }   /* out-ranks its inline display:flex */
+
+    .view {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-7);
+      margin: 0 auto;
+      max-width: calc(26 * var(--spacing-10));   /* 1248px */
+      padding: var(--spacing-7);
+      width: 100%;
+    }
+    /* Left edge: 20px — the toggle's glyph (12px bar padding + 8px inside the
+       borderless 32px button), not the button's box. The Space sticker and
+       the list start there; sticker (24px) + 8px puts the crumb text at
+       52px, under the Top Bar title. Pinned, the same 20px lands on the
+       title's left edge. Compact: 16px / 48px, same relation. */
+    .view--list { max-width: none; padding-left: var(--spacing-6); padding-right: var(--spacing-6); }
+    .view-bar { overflow-x: auto; padding: var(--spacing-5) var(--spacing-6) var(--spacing-3); }
+    .view-bar .cms-breadcrumb > li:first-child { display: flex; margin-right: var(--spacing-2); }
+    .view-scroll { overflow-x: auto; }
+    @media (max-width: 767px) {
+      .view, .view--list { padding: var(--spacing-5); }
+      .view-bar { padding: var(--spacing-4) var(--spacing-5) var(--spacing-3); }
+    }
+
+    /* Space sticker (Side Menu icon cell + breadcrumb). The initial is generated
+       content so the item's text (→ Top Bar title) stays the Space name. */
+    .space-sticker {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-bold);
+      height: var(--spacing-7);
+      width: var(--spacing-7);
+    }
+    .space-sticker::before { content: attr(data-initial); }
+
+    /* Home */
+    .cms-home__hero {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-7);
+      padding: var(--spacing-8) 0 var(--spacing-5);
+    }
+    .cms-home__welcome {
+      color: var(--color-dark);
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      margin: 0;
+      text-align: center;
+    }
+    .cms-home__search { max-width: calc(16 * var(--spacing-10)); width: 100%; }
+    .cms-home__section { display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .cms-home__section-head { align-items: center; display: flex; justify-content: space-between; }
+    .cms-home__section-title {
+      color: var(--color-dark);
+      font-size: var(--font-size-md);
+      font-weight: var(--font-weight-bold);
+      margin: 0;
+    }
+    .cms-home__actions {
+      display: grid;
+      gap: var(--spacing-4);
+      grid-template-columns: repeat(auto-fit, minmax(calc(4 * var(--spacing-10)), 1fr));
+    }
+    .cms-home__actions .btn {
+      height: auto;
+      justify-content: flex-start;
+      padding: var(--spacing-5) var(--spacing-6);
+    }
+
+    /* Space root: page actions next to the Top Bar title. */
+    .top-bar__page-actions { display: none; margin-left: calc(-1 * var(--spacing-2)); }
+    body.is-space-root .top-bar__page-actions { display: inline-flex; }
+
+    /* Detail — the toggle and the Side Menu stay (as in DXP); Back joins the
+       title. With the menu pinned, Back is what clears the panel, so its
+       icon lands where the title rests while navigating. */
+    .top-bar__back-wrap {
+      display: none;
+      margin-right: calc(-1 * var(--spacing-2));
+      transition: margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.is-detail .top-bar__back-wrap { display: inline-flex; }
+    body.is-detail .top-bar__title { margin-left: 0; }
+    body.is-detail.side-menu-pinned .top-bar__back-wrap {
+      margin-left: calc(var(--side-menu-width) - var(--spacing-8) - var(--spacing-3));
+    }
+    @media (max-width: 767px) {
+      body.is-detail.side-menu-pinned .top-bar__back-wrap { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .top-bar__back-wrap { transition: none; }
+    }
+
+    .detail-head {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-5);
+      justify-content: space-between;
+    }
+    .detail-head__main { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+    .detail-head__actions { align-items: center; display: flex; gap: var(--spacing-3); }
+    .detail-meta {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      font-size: var(--font-size-base);
+      gap: var(--spacing-3);
+    }
+    .detail-body {
+      display: grid;
+      gap: var(--spacing-7);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+    @media (max-width: 991px) {
+      .detail-body { grid-template-columns: minmax(0, 1fr); }
+    }
+    .detail-preview {
+      background: var(--color-light-l1);
+      border: 1px solid var(--color-secondary-l3);
+      border-radius: var(--rounded-lg);
+      color: var(--color-dark);
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-base);
+      min-height: calc(7 * var(--spacing-10));
+      padding: var(--spacing-7);
+    }
+    .detail-preview p { margin: 0 0 var(--spacing-5); }
+    .detail-preview--file {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      justify-content: center;
+    }
+    .detail-props {
+      align-content: start;
+      display: grid;
+      font-size: var(--font-size-base);
+      gap: var(--spacing-3) var(--spacing-5);
+      grid-template-columns: auto minmax(0, 1fr);
+      margin: 0;
+    }
+    .detail-props dt { color: var(--color-secondary); }
+    .detail-props dd { color: var(--color-dark); margin: 0; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
@@ -202,7 +363,19 @@
       </button>
       <span class="tooltip tooltip--top tooltip--align-start nav-tip__bubble top-bar__toggle-tip" role="tooltip">Pin Menu</span>
     </span>
+    <!-- Detail only (body.is-detail): sits with the title; the toggle stays put. -->
+    <span class="nav-tip top-bar__back-wrap">
+      <button class="top-bar__btn top-bar__back" id="detail-back" type="button" aria-label="Back">
+        <svg class="lexicon-icon"><use href="#angle-left"></use></svg>
+      </button>
+      <span class="tooltip tooltip--top tooltip--align-start nav-tip__bubble" role="tooltip">Back</span>
+    </span>
     <span class="top-bar__title" data-follow-side-menu>Home</span>
+    <!-- Space root only (body.is-space-root): the Space's actions sit with
+         its title, since there's no breadcrumb to hang them from. -->
+    <button class="top-bar__btn top-bar__page-actions" type="button" aria-label="More actions">
+      <svg class="lexicon-icon"><use href="#ellipsis-v"></use></svg>
+    </button>
   </div>
   <div class="top-bar__end">
     <!-- Global Menu — items rendered from ENVS in the script at the bottom. -->
@@ -327,6 +500,10 @@
 <!-- ─── Page content ──────────────────────────────────────────────── -->
 <main class="side-menu-offset" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; min-width:0;">
 
+  <!-- CMS navigation cases (Home, Space hierarchy, asset detail) — rendered
+       by the script from the route in location.hash. Empty elsewhere. -->
+  <div id="page-view" hidden></div>
+
   <!-- Light, centred content: it slides with the margin shift but never reflows -->
   <div id="page-body" style="flex:1; display:flex; align-items:center; justify-content:center; padding: var(--spacing-7);">
     <!-- Environment home: large product icon (40px artwork, Figma 3981:3)
@@ -412,6 +589,8 @@
           { items: [['Home', 'home'], ['Dashboard', 'analytics'], ['Shared with Me', 'users']], active: 'Home' },
           { group: 'Assets', open: true, items: [['All', 'sheets'], ['Contents', 'catalog'], ['Files', 'documents-and-media']] },
           { group: 'Admin', open: true, items: [['Content Structures', 'edit-layout'], ['Categorization', 'vocabulary']] },
+          // Spaces: no icon — the item shows the Space sticker (see SPACES).
+          { group: 'Spaces', open: true, items: [['Marketing'], ['Sales Enablement'], ['Legal']] },
           { divider: true },   // secondary navigation
           { items: [['Recycle Bin', 'trash']] }
         ]
@@ -552,8 +731,11 @@
 
     // ── Side Menu ────────────────────────────────────────────────
     function itemHtml(label, ic, active) {
+      var sp = current === 'cms' && SPACES[label];
+      var cell = sp ? '<span class="sticker sticker--outline sticker--' + sp.tone + ' space-sticker" data-initial="' + esc(sp.initial) + '" aria-hidden="true"></span>'
+                    : icon(ic);
       return '<button class="side-menu__item' + (active ? ' is-active' : '') + '" type="button">' +
-             '<span class="side-menu__item-icon">' + icon(ic) + '</span>' + esc(label) + '</button>';
+             '<span class="side-menu__item-icon">' + cell + '</span>' + esc(label) + '</button>';
     }
 
     function renderSideMenu(env) {
@@ -603,20 +785,315 @@
       $('env-home-text').textContent = env.tagline || '';
     }
 
+    // ── CMS content: Spaces ──────────────────────────────────────
+    // Sample data behind the navigation cases. A node with `children` is a
+    // folder; anything else is an asset (opens the detail page).
+    function F(name, children, modified) {
+      return { name: name, type: 'Folder', icon: 'folder', author: 'Lukas Kyle', modified: modified, children: children };
+    }
+    function A(name, type, ic, author, modified, status, size) {
+      return { name: name, type: type, icon: ic, author: author, modified: modified, status: status, size: size };
+    }
+    var SPACES = {
+      'Marketing': { initial: 'M', tone: 'info', tree: [
+        F('Campaigns', [
+          F('Black Friday 2026', [
+            A('Black Friday 2026 Campaign Brief', 'Basic Web Content', 'web-content', 'Marta Ruiz', '2 hours ago', 'Approved'),
+            A('hero-banner.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Yesterday', 'Approved', '2.4 MB'),
+            A('Email Newsletter Recap', 'Blog', 'blogs', 'Arnold Daves', '3 days ago', 'Draft')
+          ], '2 hours ago'),
+          A('Holiday Gift Guide 2026', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Yesterday', 'Pending'),
+          A('Q4 Launch Plan.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Dec 9, 2026', 'Approved', '860 KB')
+        ], '2 hours ago'),
+        F('Brand Assets', [
+          A('brand-guidelines.pdf', 'PDF', 'document-pdf', 'Lukas Kyle', 'Nov 28, 2026', 'Approved', '5.1 MB'),
+          A('logo-primary.svg', 'Image', 'document-image', 'Lukas Kyle', 'Nov 28, 2026', 'Approved', '14 KB')
+        ], 'Nov 28, 2026'),
+        F('Press Kit', [], 'Oct 2, 2026'),
+        A('Pricing Page Refresh Notes', 'Basic Web Content', 'web-content', 'Arnold Daves', '5 days ago', 'Draft'),
+        A('homepage-hero.jpg', 'Image', 'document-image', 'Marta Ruiz', 'Dec 1, 2026', 'Approved', '3.2 MB')
+      ] },
+      'Sales Enablement': { initial: 'S', tone: 'success', tree: [
+        F('Playbooks', [
+          A('Partner Program Overview', 'Basic Web Content', 'web-content', 'Arnold Daves', 'Dec 4, 2026', 'Approved'),
+          A('Discovery Call Script.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', 'Nov 20, 2026', 'Approved', '320 KB')
+        ], 'Dec 4, 2026'),
+        A('Competitive Battlecard', 'Basic Web Content', 'web-content', 'Lukas Kyle', 'Dec 11, 2026', 'Pending')
+      ] },
+      'Legal': { initial: 'L', tone: 'warning', tree: [
+        F('Policies', [
+          A('Privacy Policy', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Sep 15, 2026', 'Approved'),
+          A('Terms of Use', 'Basic Web Content', 'web-content', 'Marta Ruiz', 'Sep 15, 2026', 'Expired')
+        ], 'Sep 15, 2026'),
+        A('nda-template.pdf', 'PDF', 'document-pdf', 'Lukas Kyle', 'Aug 3, 2026', 'Approved', '210 KB')
+      ] }
+    };
+    var STATUS_TONE = { Approved: 'success', Draft: 'secondary', Pending: 'info', Expired: 'danger' };
+
+    // Home shortcuts into the Spaces: [space, path…].
+    var RECENT = [
+      ['Marketing', 'Campaigns', 'Black Friday 2026', 'Black Friday 2026 Campaign Brief'],
+      ['Marketing', 'Campaigns', 'Black Friday 2026', 'hero-banner.jpg'],
+      ['Sales Enablement', 'Competitive Battlecard'],
+      ['Marketing', 'Campaigns', 'Holiday Gift Guide 2026'],
+      ['Marketing', 'Pricing Page Refresh Notes']
+    ];
+    var TASKS = [
+      { ref: ['Marketing', 'Campaigns', 'Holiday Gift Guide 2026'], step: 'Review', due: 'Tomorrow' },
+      { ref: ['Sales Enablement', 'Competitive Battlecard'], step: 'Review', due: 'Dec 18, 2026' }
+    ];
+    var QUICK_ACTIONS = [['Basic Web Content', 'web-content'], ['Blog', 'blogs'], ['File', 'upload'], ['Folder', 'folder'], ['Vocabulary', 'vocabulary']];
+
+    // Walks a Space by name; null when a segment doesn't exist.
+    function resolve(space, segs) {
+      var sp = SPACES[space];
+      if (!sp) return null;
+      var list = sp.tree, node = null;
+      for (var i = 0; i < segs.length; i++) {
+        if (!list) return null;
+        node = null;
+        for (var j = 0; j < list.length; j++) { if (list[j].name === segs[i]) node = list[j]; }
+        if (!node) return null;
+        list = node.children;
+      }
+      return { node: node, children: node ? node.children : sp.tree };
+    }
+
+    // Every in-content jump is a plain hash link: Back / Forward just work.
+    function enc(parts) { return parts.map(encodeURIComponent).join('/'); }
+    function href(item, segs) { return '#/' + enc([current, item].concat(segs || [])); }
+
+    function statusLabel(status, small) {
+      return status ? '<span class="label' + (small ? ' label--sm' : '') + ' label--' + STATUS_TONE[status] + '">' + esc(status) + '</span>' : '';
+    }
+    var MORE = '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions">' + icon('ellipsis-v') + '</button>';
+
+    function assetRows(space, segs, nodes, showSpace) {
+      return nodes.map(function (n) {
+        var path = n.path || segs.concat([n.name]);
+        return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
+          '<a class="table__title" href="' + href(n.space || space, path) + '">' + esc(n.name) + '</a></span></td>' +
+          (showSpace ? '<td>' + esc(n.space) + '</td>' : '') +
+          '<td>' + esc(n.type) + '</td><td>' + esc(n.author) + '</td><td>' + esc(n.modified || '') + '</td>' +
+          '<td>' + statusLabel(n.status, true) + '</td>' +
+          '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+      }).join('');
+    }
+    function assetTable(space, segs, nodes, showSpace) {
+      return '<div class="view-scroll"><table class="table"><thead><tr><th>Title</th>' + (showSpace ? '<th>Space</th>' : '') +
+        '<th>Type</th><th>Author</th><th>Modified</th><th>Status</th><th class="table__cell--gutter"></th></tr></thead>' +
+        '<tbody>' + assetRows(space, segs, nodes, showSpace) + '</tbody></table></div>';
+    }
+    function refNode(ref) {
+      var r = resolve(ref[0], ref.slice(1));
+      if (!r || !r.node) return null;
+      var n = {}; for (var k in r.node) n[k] = r.node[k];
+      n.space = ref[0]; n.path = ref.slice(1);
+      return n;
+    }
+
+    // Breadcrumb: Space (sticker) / folder / … / current folder. Only for
+    // the containers you navigate through — always in the content, never in
+    // the Top Bar, and gone once an item is open.
+    function crumbs(space, segs) {
+      var sp = SPACES[space];
+      // Same outline sticker as the Side Menu item, so the two read as one.
+      var stick = '<span class="sticker sticker--outline sticker--' + sp.tone + ' space-sticker" data-initial="' + esc(sp.initial) + '" aria-hidden="true"></span>';
+      // Sticker in its own <li>, as the kit's CMS Breadcrumb expects.
+      var parts = [space].concat(segs), html = '<ol class="cms-breadcrumb"><li>' + stick + '</li>';
+      parts.forEach(function (name, i) {
+        var last = i === parts.length - 1;
+        html += '<li class="cms-breadcrumb__item"' + (last ? ' aria-current="page"' : '') + '>' +
+          (last ? '<span>' + esc(name) + '</span><button class="cms-breadcrumb__action" type="button" aria-label="More actions">' + icon('ellipsis-v', 'lexicon-icon-sm') + '</button>'
+                : '<a href="' + href(space, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('slash', 'cms-breadcrumb__sep')) +
+          '</li>';
+      });
+      return '<nav class="view-bar" aria-label="Breadcrumb">' + html + '</ol></nav>';
+    }
+
+    var TOOLBAR =
+      '<div class="management-toolbar"><div class="management-toolbar__bar">' +
+        '<button class="btn btn--borderless btn--sm" type="button">' + icon('filter') + 'Filter' + icon('caret-bottom') + '</button>' +
+        '<button class="btn btn--borderless btn--sm" type="button">' + icon('order-list-down') + 'Order' + icon('caret-bottom') + '</button>' +
+        '<div class="management-toolbar__search"><div class="search">' +
+          '<input class="input__field search__field" type="search" placeholder="Search">' +
+          '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button>' +
+        '</div></div>' +
+        '<button class="btn btn--borderless btn--sm" type="button" aria-label="Switch view">' + icon('list') + icon('caret-double') + '</button>' +
+        '<button class="btn btn--primary btn--sm" type="button">New' + icon('caret-bottom') + '</button>' +
+      '</div></div>';
+
+    // Case · Hierarchy
+    function folderView(space, segs, children) {
+      var body = children.length ? assetTable(space, segs, children)
+        : '<div class="empty-state empty-state--sm"><h2 class="empty-state__title">This folder is empty</h2>' +
+          '<p class="empty-state__text">Create or upload an asset to get started.</p></div>';
+      // Space root: no breadcrumb — a single crumb would just repeat the Top
+      // Bar title. It appears from the first folder down.
+      return (segs.length ? crumbs(space, segs) : '') + TOOLBAR + '<div class="view view--list">' + body + '</div>';
+    }
+
+    // Case · Detail
+    function detailView(space, segs, n) {
+      var file = !!n.size;
+      var preview = file
+        ? '<div class="detail-preview detail-preview--file">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>'
+        : '<div class="detail-preview"><p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
+          '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
+      var props = [['Type', n.type], ['Space', space], ['Location', [space].concat(segs.slice(0, -1)).join(' / ')], ['Author', n.author], ['Modified', n.modified], ['Version', '1.2']];
+      if (file) props.push(['Size', n.size]);
+      return '<div class="view">' +
+          '<div class="detail-head">' +
+            '<div class="detail-head__main">' +
+              '<div class="detail-meta">' + statusLabel(n.status) + '<span>' + esc(n.type) + '</span><span aria-hidden="true">·</span><span>Modified ' + esc(n.modified) + ' by ' + esc(n.author) + '</span></div></div>' +
+            '<div class="detail-head__actions">' +
+              '<button class="btn btn--secondary btn--sm" type="button">Edit</button>' +
+              '<button class="btn btn--secondary btn--sm" type="button">' + (file ? 'Download' : 'Share') + '</button>' + MORE +
+            '</div>' +
+          '</div>' +
+          '<nav class="tabs" role="tablist">' +
+            '<button class="tabs__tab is-active" role="tab" aria-selected="true" type="button">Details</button>' +
+            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Versions</button>' +
+            '<button class="tabs__tab" role="tab" aria-selected="false" type="button">Usages</button>' +
+          '</nav>' +
+          '<div class="detail-body">' + preview +
+            '<dl class="detail-props">' + props.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Case · Home (CMS): welcome + search, quick actions, recent assets, tasks.
+    function homeView() {
+      function head(title, target) {
+        return '<div class="cms-home__section-head"><h2 class="cms-home__section-title">' + title + '</h2>' +
+               (target ? '<a class="btn btn--link btn--sm" href="' + href(target) + '">View All</a>' : '') + '</div>';
+      }
+      var tasks = TASKS.map(function (t) {
+        var n = refNode(t.ref);
+        return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
+          '<a class="table__title" href="' + href(n.space, n.path) + '">' + esc(t.step + ': ' + n.name) + '</a></span></td>' +
+          '<td>' + esc(n.space) + '</td><td>' + esc(n.author) + '</td><td>' + esc(t.due) + '</td>' +
+          '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+      }).join('');
+      return '<div class="view">' +
+        '<div class="cms-home__hero"><h1 class="cms-home__welcome">Welcome, Lukas!</h1>' +
+          '<div class="search cms-home__search"><input class="input__field search__field" type="search" placeholder="Search">' +
+          '<button class="search__submit" aria-label="Search" type="button">' + icon('search') + '</button></div></div>' +
+        '<section class="cms-home__section">' + head('Quick Actions') +
+          '<div class="cms-home__actions">' + QUICK_ACTIONS.map(function (q) {
+            return '<button class="btn btn--secondary" type="button">' + icon(q[1]) + esc(q[0]) + '</button>';
+          }).join('') + '</div></section>' +
+        '<section class="cms-home__section">' + head('Recent Assets', 'All') +
+          assetTable(null, [], RECENT.map(refNode), true) + '</section>' +
+        '<section class="cms-home__section">' + head('My Tasks') +
+          '<div class="view-scroll"><table class="table"><thead><tr><th>Task</th><th>Space</th><th>Author</th><th>Due Date</th><th class="table__cell--gutter"></th></tr></thead>' +
+          '<tbody>' + tasks + '</tbody></table></div></section>' +
+      '</div>';
+    }
+
+    // Real content exists for CMS Home and the Spaces; null → placeholder.
+    function viewHtml(label, segs) {
+      if (current !== 'cms') return null;
+      if (label === 'Home') return homeView();
+      if (!SPACES[label]) return null;
+      var r = resolve(label, segs);
+      if (!r) { segs.length = 0; r = resolve(label, segs); }   // unknown path → Space root
+      return r.children ? folderView(label, segs, r.children) : detailView(label, segs, r.node);
+    }
+
+    // Detail tabs: visual only.
+    $('page-view').addEventListener('click', function (e) {
+      var tab = e.target.closest('.tabs__tab');
+      if (!tab) return;
+      tab.parentElement.querySelectorAll('.tabs__tab').forEach(function (t) {
+        t.classList.toggle('is-active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+    });
+
+    // ── Route: environment / Side Menu item / path ───────────────
+    // location.hash is '#/<env>/<item>/<path…>'. The leading '/' keeps it
+    // from matching element ids (e.g. #side-menu is the aside).
+    var currentItem = null, currentSegs = [];
+
+    function parseHash() {
+      var p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(function (s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+      });
+      return { env: p[0] || '', item: p[1] || '', segs: p.slice(2) };
+    }
+    function defaultLabel(env) {
+      var l = null;
+      env.nav.forEach(function (n) {
+        if (l) return;
+        if (n.items && n.active) l = n.active; else if (n.item && n.active) l = n.item;
+      });
+      return l;
+    }
+    // Apply first, then record it in the hash — the UI never depends on
+    // hashchange firing (some previews sandbox the URL).
+    function syncHash() {
+      var h = parseHash(), env = ENVS[current];
+      var item = h.item || (h.env ? defaultLabel(ENVS[h.env] || env) : '');
+      if (h.env === current && item === currentItem && h.segs.join('/') === currentSegs.join('/')) return;
+      if (!location.hash && current === DEFAULT_ENV && currentItem === defaultLabel(env) && !currentSegs.length) return;
+      try { location.hash = '/' + enc([current, currentItem].concat(currentSegs)); } catch (e) {}
+    }
+
     // Page reaction to a Side Menu selection: the Top Bar title follows via
     // data-follow-side-menu (navigation.js); here the page content follows.
-    function showItem(label) {
-      var env = ENVS[current];
-      var home = label === 'Home' && env;
-      $('page-body').classList.toggle('is-home', !!home);
-      $('page-title').textContent = label;
-      $('page-text').textContent = env ? env.label : '';
-      if (home) renderHome(env);
+    // Detail: the open asset, or null while navigating. lastPlace is where
+    // Back returns to (the last non-detail screen seen in this visit).
+    var lastPlace = null;
+    function openAsset() {
+      var r = current === 'cms' && SPACES[currentItem] ? resolve(currentItem, currentSegs) : null;
+      return r && r.node && !r.children ? r.node : null;
     }
-    document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label); });
 
-    // Programmatic selection (environment switch): same path as a click.
-    function selectItem(item) {
+    function showItem(label, segs) {
+      var env = ENVS[current];
+      currentItem = label;
+      currentSegs = (segs || []).slice();
+      var html = env ? viewHtml(label, currentSegs) : null;
+      // Top Bar: the Side Menu item while navigating; Back + the item's own
+      // name once it's open (the menu keeps marking its Space).
+      var asset = openAsset();
+      document.body.classList.toggle('is-detail', !!asset);
+      document.body.classList.toggle('is-space-root', current === 'cms' && !!SPACES[label] && !currentSegs.length);
+      document.querySelector('.top-bar__title').textContent = asset ? asset.name : label;
+      if (!asset) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
+      var main = document.querySelector('main'), view = $('page-view');
+      main.classList.toggle('has-view', !!html);
+      view.hidden = !html;
+      view.innerHTML = html || '';
+      main.scrollTop = 0;
+      if (!html) {
+        var home = label === 'Home' && env;
+        $('page-body').classList.toggle('is-home', !!home);
+        $('page-title').textContent = label;
+        $('page-text').textContent = env ? env.label : '';
+        if (home) renderHome(env);
+      }
+      syncHash();
+    }
+    document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label, []); });
+
+    // Back: where you came from; on a direct link, up to the parent folder.
+    $('detail-back').addEventListener('click', function () {
+      location.hash = lastPlace || '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
+    });
+
+    function findItem(label) {
+      var found = null;
+      document.querySelectorAll('#sm-groups .side-menu__item').forEach(function (el) {
+        if (!found && el.textContent.trim() === label) found = el;
+      });
+      return found;
+    }
+
+    // Programmatic selection (environment switch, in-content link): same
+    // result as a click — the Top Bar always names the Side Menu item.
+    function selectItem(item, segs) {
       if (!item) return;
       document.querySelectorAll('#sm-groups .side-menu__item.is-active').forEach(function (el) { el.classList.remove('is-active'); });
       item.classList.add('is-active');
@@ -624,48 +1101,39 @@
       if (header) header.setAttribute('aria-expanded', 'true');
       var label = item.textContent.trim();
       document.querySelector('.top-bar__title').textContent = label;
-      showItem(label);
+      showItem(label, segs);
     }
 
     // ── Environment switch ───────────────────────────────────────
-    function apply(id, itemLabel) {
+    function apply(id, itemLabel, segs) {
       if (!ENVS[id]) id = DEFAULT_ENV;
       var env = ENVS[id];
-      var page = $('page-body');
-      page.classList.add('is-switching');
+      var fade = [$('page-body'), $('page-view')];
+      fade.forEach(function (el) { el.classList.add('is-switching'); });
       current = id;
       renderSideMenu(env);
       markActive();
-      var target = null;
-      if (itemLabel) {
-        document.querySelectorAll('#sm-groups .side-menu__item').forEach(function (el) {
-          if (!target && el.textContent.trim() === itemLabel) target = el;
-        });
-      }
+      var target = itemLabel ? findItem(itemLabel) : null;
       selectItem(target || document.querySelector('#sm-groups .side-menu__item.is-active') ||
-                 document.querySelector('#sm-groups .side-menu__item'));
+                 document.querySelector('#sm-groups .side-menu__item'), target ? segs : []);
       document.title = env.label + ' — Unified Navigation';
-      requestAnimationFrame(function () { page.classList.remove('is-switching'); });
+      requestAnimationFrame(function () { fade.forEach(function (el) { el.classList.remove('is-switching'); }); });
     }
+    function go(id, itemLabel) { apply(id, itemLabel); }
 
-    // Hash is '#/<env>' — the '/' keeps it from matching element ids
-    // (e.g. #side-menu is the aside) and triggering a jump-scroll.
-    function hashEnv() { return location.hash.replace(/^#\/?/, ''); }
-
-    // Apply first, then record it in the hash — the UI never depends on
-    // hashchange firing (some previews sandbox the URL). Back/Forward
-    // lands in hashchange, which skips the env we're already showing.
-    function go(id, itemLabel) {
-      apply(id, itemLabel);
-      if (hashEnv() !== id) { try { location.hash = '/' + id; } catch (e) {} }
-    }
+    // Back / Forward and in-content links land here; skip what's showing.
     window.addEventListener('hashchange', function () {
-      var h = hashEnv() || DEFAULT_ENV;
-      if (h !== current) apply(h);
+      var h = parseHash();
+      var id = ENVS[h.env] ? h.env : DEFAULT_ENV;
+      if (id !== current) { apply(id, h.item, h.segs); return; }
+      var label = h.item || defaultLabel(ENVS[id]);
+      if (label === currentItem && h.segs.join('/') === currentSegs.join('/')) return;
+      selectItem(findItem(label) || findItem(defaultLabel(ENVS[id])), h.segs);
     });
 
     renderMenu();
-    apply(hashEnv() || DEFAULT_ENV);
+    var start = parseHash();
+    apply(start.env || DEFAULT_ENV, start.item, start.segs);
   })();
 </script>
 
