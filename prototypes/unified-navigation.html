@@ -168,15 +168,19 @@
 
     /* ── CMS navigation cases ──
        Real content for CMS only (Home, Spaces): #page-view replaces the
-       centred placeholder. Three cases:
+       centred placeholder. Four cases:
          • Home      — welcome + search, quick actions, recent assets, tasks.
          • Hierarchy — Space / folder / subfolder. The Top Bar keeps the
                        Side Menu item (the Space); the breadcrumb grows here,
                        from the first folder down (none at the Space root).
-         • Detail    — the end of the path, not one more level: no
+         • Detail    — (site · Documents and Media; CMS has none, an
+                       asset's title opens Edit.) The end of the path: no
                        breadcrumb. The Top Bar keeps the toggle and shows
                        Back + the item's name (body.is-detail); the Side
-                       Menu still marks the container (the Space). */
+                       Menu still marks the container (the Space).
+         • Edit      — navigation leaves: no toggle, no Side Menu, no Global
+                       Menu. Back + the item's name, editing actions on
+                       the right (body.is-edit). */
     #page-view { display: flex; flex: 1; flex-direction: column; min-width: 0; }
     #page-view[hidden] { display: none; }
     main.has-view #page-body { display: none !important; }   /* out-ranks its inline display:flex */
@@ -274,6 +278,119 @@
       .top-bar__back-wrap { transition: none; }
     }
 
+    /* ── CMS · View modal + Details panel ──
+       CMS has no detail screen. A row's actions menu offers View (a
+       full-screen modal that walks the list's assets) and Show Details (a
+       side panel that pushes the list). */
+    .row-menu { position: fixed; right: var(--row-menu-right); top: var(--row-menu-top); z-index: 900; }
+    .row-menu[hidden], .modal-overlay[hidden], .list-details[hidden], [data-pane][hidden] { display: none; }
+    .row-menu a.dropdown__item { text-decoration: none; }
+
+    .view-overlay { padding: var(--spacing-7); }
+    .view-modal { height: 100%; max-height: none; max-width: none; }
+    .view-modal__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .view-modal__actions { align-items: center; display: flex; flex-shrink: 0; gap: var(--spacing-3); }
+    .view-modal__actions a.btn { text-decoration: none; }
+    .view-modal .modal__body { display: flex; overflow: hidden; padding: 0; }
+    .view-modal .modal__footer { color: var(--color-secondary); font-size: var(--font-size-base); justify-content: center; }
+    .view-modal__stage {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      padding: var(--spacing-5) var(--spacing-10);
+      position: relative;
+    }
+    .view-modal__nav { border-radius: var(--rounded-full); position: absolute; top: 50%; transform: translateY(-50%); }
+    .view-modal__nav--prev { left: var(--spacing-5); }
+    .view-modal__nav--next { right: var(--spacing-5); }
+    .view-modal__preview {
+      align-items: center;
+      color: var(--color-secondary);
+      display: flex;
+      flex: 1;
+      justify-content: center;
+      min-width: 0;
+      overflow: auto;
+      position: relative;
+    }
+    .view-modal__preview--content {
+      align-items: flex-start;
+      background: transparent;
+      color: var(--color-dark);
+      display: block;
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-base);
+      padding: var(--spacing-7);
+    }
+    .view-modal__preview--content h3 { font-size: var(--font-size-xl); margin: 0 0 var(--spacing-5); }
+    .view-modal__preview--content p { margin: 0 0 var(--spacing-5); max-width: calc(18 * var(--spacing-10)); }
+    /* Stand-in for the file itself, centred on the white stage. */
+    .view-modal__media {
+      align-items: center;
+      aspect-ratio: 16 / 9;
+      background: var(--color-light-l1);
+      border: 1px solid var(--color-secondary-l3);
+      display: flex;
+      justify-content: center;
+      max-height: 100%;
+      max-width: 100%;
+      width: calc(18 * var(--spacing-10));
+    }
+    .view-modal__media--page { aspect-ratio: 3 / 4; height: 100%; width: auto; }
+    /* Floating viewer controls (zoom / pages), dark in every skin like the tooltip. */
+    .viewer-bar {
+      align-items: center;
+      background: var(--color-dark-d2);
+      border-radius: var(--rounded-sm);
+      bottom: var(--spacing-6);
+      color: var(--color-white);
+      display: flex;
+      font-size: var(--font-size-sm);
+      gap: var(--spacing-2);
+      left: 50%;
+      padding: var(--spacing-2);
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    .viewer-bar__text { padding: 0 var(--spacing-3); white-space: nowrap; }
+    .view-modal .side-panel { border-left: 1px solid var(--color-secondary-l3); box-shadow: none; flex-shrink: 0; }
+    @media (max-width: 991px) {
+      .view-modal .side-panel { bottom: 0; position: absolute; right: 0; top: 0; max-width: 100%; }
+      .view-modal .modal__body { position: relative; }
+      .view-modal__stage { padding: var(--spacing-5); }
+    }
+
+    .list-details { border-left: 1px solid var(--color-secondary-l3); box-shadow: none; bottom: 0; height: auto; max-width: 100%; position: fixed; right: 0; top: calc(var(--top-bar-height) + 1px); z-index: 50; }   /* + the Top Bar's bottom border */
+    @media (min-width: 992px) {
+      body.has-details main { padding-right: calc(30 * var(--spacing-5)); }   /* side-panel--lg width */
+    }
+    .panel-head { align-items: center; display: flex; flex: 1; gap: var(--spacing-3); min-width: 0; }
+    .panel-head__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .panel-tabs { flex-shrink: 0; padding: 0 var(--spacing-5); }
+    .panel-thumb { margin-bottom: var(--spacing-5); min-height: calc(5 * var(--spacing-9)); }
+    .meta { margin: var(--spacing-4) 0 0; }
+    .meta dt { font-weight: var(--font-weight-bold); }
+    .meta dd { margin: 0 0 var(--spacing-5); }
+    .meta__location { align-items: center; display: flex; gap: var(--spacing-3); }
+    .meta__url { display: flex; gap: var(--spacing-3); }
+    .meta__url .input__field { flex: 1; min-width: 0; }
+
+    /* Edit — navigation leaves the Top Bar: no toggle, no Side Menu, no
+       Global Menu, no user. Only Back + the item's name, and the editing
+       actions on the right. */
+    .top-bar__edit-actions { align-items: center; display: none; gap: var(--spacing-3); }
+    body.is-edit .top-bar__edit-actions { display: flex; }
+    body.is-edit .top-bar__back-wrap { display: inline-flex; }
+    body.is-edit .top-bar__title { margin-left: 0; }
+    body.is-edit .top-bar__toggle-wrap,
+    body.is-edit .global-menu-anchor,
+    body.is-edit .top-bar__user { display: none; }
+    @media (max-width: 767px) {
+      .top-bar__edit-draft { display: none; }
+    }
+    .edit-file { align-items: center; display: flex; gap: var(--spacing-4); }
+    .edit-file__name { flex: 1; min-width: 0; }
+
     .detail-head {
       align-items: center;
       display: flex;
@@ -283,6 +400,7 @@
     }
     .detail-head__main { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
     .detail-head__actions { align-items: center; display: flex; gap: var(--spacing-3); }
+    .detail-head__actions a.btn { text-decoration: none; }
     .detail-meta {
       align-items: center;
       color: var(--color-secondary);
@@ -363,7 +481,8 @@
       </button>
       <span class="tooltip tooltip--top tooltip--align-start nav-tip__bubble top-bar__toggle-tip" role="tooltip">Pin Menu</span>
     </span>
-    <!-- Detail only (body.is-detail): sits with the title; the toggle stays put. -->
+    <!-- Detail and edit (body.is-detail / .is-edit): sits with the title. In
+         detail the toggle stays put; in edit it is the only control left. -->
     <span class="nav-tip top-bar__back-wrap">
       <button class="top-bar__btn top-bar__back" id="detail-back" type="button" aria-label="Back">
         <svg class="lexicon-icon"><use href="#angle-left"></use></svg>
@@ -378,6 +497,12 @@
     </button>
   </div>
   <div class="top-bar__end">
+    <!-- Edit only (body.is-edit): replaces the Global Menu and the user. -->
+    <div class="top-bar__edit-actions">
+      <button class="btn btn--borderless btn--sm" type="button" data-edit-exit>Cancel</button>
+      <button class="btn btn--secondary btn--sm top-bar__edit-draft" type="button" data-edit-exit>Save as Draft</button>
+      <button class="btn btn--primary btn--sm" type="button" data-edit-exit>Publish</button>
+    </div>
     <!-- Global Menu — items rendered from ENVS in the script at the bottom. -->
     <div class="global-menu-anchor">
       <button class="top-bar__btn global-menu-trigger" type="button" aria-label="Global Menu" aria-haspopup="true" aria-expanded="false" aria-controls="gm-menu">
@@ -526,6 +651,15 @@
   </div>
 
 </main>
+
+<!-- CMS · row actions, View modal and Details panel (filled by the script). -->
+<ul class="dropdown row-menu" id="row-menu" role="menu" hidden>
+  <li><a class="dropdown__item" id="row-menu-edit" role="menuitem" href="#"><svg class="lexicon-icon dropdown__item-icon"><use href="#pencil"></use></svg>Edit</a></li>
+  <li><button class="dropdown__item" type="button" role="menuitem" data-row-action="view"><svg class="lexicon-icon dropdown__item-icon"><use href="#view"></use></svg>View</button></li>
+  <li><button class="dropdown__item" type="button" role="menuitem" data-row-action="details"><svg class="lexicon-icon dropdown__item-icon"><use href="#info-circle-open"></use></svg>Show Details</button></li>
+</ul>
+<aside class="side-panel side-panel--lg list-details" id="list-details" aria-label="Details" hidden></aside>
+<div class="modal-overlay view-overlay" id="view-modal" hidden></div>
 
 <!-- Dark / Light switch -->
 <script>
@@ -828,6 +962,30 @@
         A('nda-template.pdf', 'PDF', 'document-pdf', 'Lukas Kyle', 'Aug 3, 2026', 'Approved', '210 KB')
       ] }
     };
+    // Site · Documents and Media: the same kind of tree, files only. This is
+    // where the detail screen lives (as in DXP today).
+    var DL = { tree: [
+      F('Product Sheets', [
+        F('2026', [
+          A('Platform Overview 2026.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', '3 hours ago', 'Approved', '1.8 MB'),
+          A('Pricing Sheet 2026.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Yesterday', 'Draft', '640 KB')
+        ], '3 hours ago'),
+        A('Product Comparison.pdf', 'PDF', 'document-pdf', 'Arnold Daves', 'Dec 2, 2026', 'Approved', '920 KB')
+      ], '3 hours ago'),
+      F('Images', [
+        A('homepage-banner.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Dec 10, 2026', 'Approved', '2.9 MB'),
+        A('team-photo.jpg', 'Image', 'document-image', 'Lukas Kyle', 'Nov 14, 2026', 'Approved', '4.4 MB')
+      ], 'Dec 10, 2026'),
+      F('Archive', [], 'Jul 8, 2026'),
+      A('Annual Report 2025.pdf', 'PDF', 'document-pdf', 'Marta Ruiz', 'Mar 3, 2026', 'Approved', '6.2 MB'),
+      A('site-logo.svg', 'Image', 'document-image', 'Lukas Kyle', 'Jan 20, 2026', 'Approved', '9 KB')
+    ] };
+    var DL_ITEM = 'Documents and Media';
+    // The tree behind a Side Menu item, if it has one.
+    function rootOf(label) {
+      if (current === 'cms') return SPACES[label] || null;
+      return ENVS[current] && ENVS[current].kind === 'site' && label === DL_ITEM ? DL : null;
+    }
     var STATUS_TONE = { Approved: 'success', Draft: 'secondary', Pending: 'info', Expired: 'danger' };
 
     // Home shortcuts into the Spaces: [space, path…].
@@ -846,7 +1004,7 @@
 
     // Walks a Space by name; null when a segment doesn't exist.
     function resolve(space, segs) {
-      var sp = SPACES[space];
+      var sp = rootOf(space);
       if (!sp) return null;
       var list = sp.tree, node = null;
       for (var i = 0; i < segs.length; i++) {
@@ -862,21 +1020,36 @@
     // Every in-content jump is a plain hash link: Back / Forward just work.
     function enc(parts) { return parts.map(encodeURIComponent).join('/'); }
     function href(item, segs) { return '#/' + enc([current, item].concat(segs || [])); }
+    // Where an asset's title leads. CMS has no detail screen: the title
+    // opens the editor (as the product does). A site's Documents and Media
+    // opens the file's detail.
+    function assetHref(item, path, n) {
+      return href(item, current === 'cms' && !n.children ? path.concat(['edit']) : path);
+    }
 
     function statusLabel(status, small) {
       return status ? '<span class="label' + (small ? ' label--sm' : '') + ' label--' + STATUS_TONE[status] + '">' + esc(status) + '</span>' : '';
     }
     var MORE = '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions">' + icon('ellipsis-v') + '</button>';
 
+    // Rows on screen that carry an actions menu (CMS assets); one group per
+    // list, which is the set the View modal walks.
+    var ROWS = [], rowGroup = 0;
+    function rowMenu(space, path, n, g) {
+      if (current !== 'cms' || n.children) return MORE;
+      ROWS.push({ space: space, path: path, n: n, g: g });
+      return '<button class="btn btn--borderless btn--sm btn--icon" type="button" aria-label="More actions" aria-haspopup="true" data-row-menu="' + (ROWS.length - 1) + '">' + icon('ellipsis-v') + '</button>';
+    }
     function assetRows(space, segs, nodes, showSpace) {
+      var g = ++rowGroup;
       return nodes.map(function (n) {
         var path = n.path || segs.concat([n.name]);
         return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
-          '<a class="table__title" href="' + href(n.space || space, path) + '">' + esc(n.name) + '</a></span></td>' +
+          '<a class="table__title" href="' + assetHref(n.space || space, path, n) + '">' + esc(n.name) + '</a></span></td>' +
           (showSpace ? '<td>' + esc(n.space) + '</td>' : '') +
           '<td>' + esc(n.type) + '</td><td>' + esc(n.author) + '</td><td>' + esc(n.modified || '') + '</td>' +
           '<td>' + statusLabel(n.status, true) + '</td>' +
-          '<td class="table__cell--gutter">' + MORE + '</td></tr>';
+          '<td class="table__cell--gutter">' + rowMenu(n.space || space, path, n, g) + '</td></tr>';
       }).join('');
     }
     function assetTable(space, segs, nodes, showSpace) {
@@ -911,6 +1084,16 @@
       return '<nav class="view-bar" aria-label="Breadcrumb">' + html + '</ol></nav>';
     }
 
+    // Documents and Media keeps the kit's regular Breadcrumb with a neutral
+    // "Home" root, below the toolbar — as DXP does.
+    function dlCrumbs(item, segs) {
+      var parts = ['Home'].concat(segs);
+      return '<nav aria-label="Breadcrumb"><ol class="breadcrumb">' + parts.map(function (name, i) {
+        return i === parts.length - 1 ? '<li aria-current="page">' + esc(name) + '</li>'
+          : '<li><a href="' + href(item, segs.slice(0, i)) + '">' + esc(name) + '</a>' + icon('angle-right', 'breadcrumb__sep') + '</li>';
+      }).join('') + '</ol></nav>';
+    }
+
     var TOOLBAR =
       '<div class="management-toolbar"><div class="management-toolbar__bar">' +
         '<button class="btn btn--borderless btn--sm" type="button">' + icon('filter') + 'Filter' + icon('caret-bottom') + '</button>' +
@@ -930,6 +1113,7 @@
           '<p class="empty-state__text">Create or upload an asset to get started.</p></div>';
       // Space root: no breadcrumb — a single crumb would just repeat the Top
       // Bar title. It appears from the first folder down.
+      if (!SPACES[space] || current !== 'cms') return TOOLBAR + '<div class="view view--list">' + dlCrumbs(space, segs) + body + '</div>';
       return (segs.length ? crumbs(space, segs) : '') + TOOLBAR + '<div class="view view--list">' + body + '</div>';
     }
 
@@ -940,14 +1124,15 @@
         ? '<div class="detail-preview detail-preview--file">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>'
         : '<div class="detail-preview"><p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
           '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
-      var props = [['Type', n.type], ['Space', space], ['Location', [space].concat(segs.slice(0, -1)).join(' / ')], ['Author', n.author], ['Modified', n.modified], ['Version', '1.2']];
+      var inSpace = current === 'cms';
+      var props = [['Type', n.type]].concat(inSpace ? [['Space', space]] : [], [['Location', [inSpace ? space : 'Home'].concat(segs.slice(0, -1)).join(' / ')], ['Author', n.author], ['Modified', n.modified], ['Version', '1.2']]);
       if (file) props.push(['Size', n.size]);
       return '<div class="view">' +
           '<div class="detail-head">' +
             '<div class="detail-head__main">' +
               '<div class="detail-meta">' + statusLabel(n.status) + '<span>' + esc(n.type) + '</span><span aria-hidden="true">·</span><span>Modified ' + esc(n.modified) + ' by ' + esc(n.author) + '</span></div></div>' +
             '<div class="detail-head__actions">' +
-              '<button class="btn btn--secondary btn--sm" type="button">Edit</button>' +
+              '<a class="btn btn--secondary btn--sm" href="' + href(space, segs.concat(EDIT)) + '">Edit</a>' +
               '<button class="btn btn--secondary btn--sm" type="button">' + (file ? 'Download' : 'Share') + '</button>' + MORE +
             '</div>' +
           '</div>' +
@@ -962,6 +1147,24 @@
         '</div>';
     }
 
+    // Case · Edit: a form on its own. No tabs, no breadcrumb, no navigation;
+    // the Top Bar carries Back, the item's name and the editing actions.
+    var EDIT = 'edit';
+    function field(label, control, required) {
+      return '<div class="input"><label class="input__label">' + label + (required ? ' <span class="input__required">*</span>' : '') + '</label>' + control + '</div>';
+    }
+    function editView(n) {
+      var file = !!n.size;
+      return '<div class="view"><section class="sheet">' +
+          field('Title', '<input class="input__field" type="text" value="' + esc(n.name) + '">', true) +
+          (file
+            ? field('File', '<div class="edit-file">' + icon(n.icon, 'lexicon-icon-lg') + '<span class="edit-file__name">' + esc(n.name) + ' · ' + esc(n.size) + '</span>' +
+                '<button class="btn btn--secondary btn--sm" type="button">Replace</button></div>')
+            : field('Content', '<textarea class="input__field input__field--textarea">' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</textarea>', true)) +
+          field('Description', '<textarea class="input__field input__field--textarea"></textarea>') +
+        '</section></div>';
+    }
+
     // Case · Home (CMS): welcome + search, quick actions, recent assets, tasks.
     function homeView() {
       function head(title, target) {
@@ -971,7 +1174,7 @@
       var tasks = TASKS.map(function (t) {
         var n = refNode(t.ref);
         return '<tr><td><span class="table__title-wrap">' + icon(n.icon, 'table__icon') +
-          '<a class="table__title" href="' + href(n.space, n.path) + '">' + esc(t.step + ': ' + n.name) + '</a></span></td>' +
+          '<a class="table__title" href="' + assetHref(n.space, n.path, n) + '">' + esc(t.step + ': ' + n.name) + '</a></span></td>' +
           '<td>' + esc(n.space) + '</td><td>' + esc(n.author) + '</td><td>' + esc(t.due) + '</td>' +
           '<td class="table__cell--gutter">' + MORE + '</td></tr>';
       }).join('');
@@ -993,9 +1196,8 @@
 
     // Real content exists for CMS Home and the Spaces; null → placeholder.
     function viewHtml(label, segs) {
-      if (current !== 'cms') return null;
-      if (label === 'Home') return homeView();
-      if (!SPACES[label]) return null;
+      if (current === 'cms' && label === 'Home') return homeView();
+      if (!rootOf(label)) return null;
       var r = resolve(label, segs);
       if (!r) { segs.length = 0; r = resolve(label, segs); }   // unknown path → Space root
       return r.children ? folderView(label, segs, r.children) : detailView(label, segs, r.node);
@@ -1010,6 +1212,149 @@
         t.setAttribute('aria-selected', String(t === tab));
       });
     });
+
+    // ── CMS · View modal + Details panel ─────────────────────────
+    var PANEL_TABS = [['Details', 'info-circle'], ['Categorization', 'categories'], ['Performance', 'analytics'], ['Versions', 'time'], ['Comments', 'comments']];
+    function metaHtml(r) {
+      var n = r.n, file = !!n.size, ext = file ? n.name.split('.').pop().toUpperCase() : '';
+      var sp = SPACES[r.space];
+      var rows = [];
+      if (file) {
+        rows.push(['URL', '<span class="meta__url"><input class="input__field" type="text" disabled value="https://cms.example.com/documents/' + esc(encodeURIComponent(n.name)) + '">' +
+          '<button class="btn btn--secondary btn--icon" type="button" aria-label="Copy">' + icon('copy') + '</button></span>']);
+        rows.push(['Extension', esc(ext)], ['Size', esc(n.size)]);
+      }
+      rows.push(['Location', '<span class="meta__location"><span class="sticker sticker--sm sticker--outline sticker--' + sp.tone + '" aria-hidden="true">' + esc(sp.initial) + '</span>' +
+        esc([r.space].concat(r.path.slice(0, -1)).join(' › ')) + '</span>']);
+      rows.push(['Author', esc(n.author)], ['Created', esc(n.modified + ' by ' + n.author)], ['Modified', esc(n.modified)],
+                ['Expiration Date', 'Never Expire'], ['Review Date', 'Never Review']);
+      return (file ? '<div class="detail-preview detail-preview--file panel-thumb">' + icon(n.icon, 'lexicon-icon-2xl') + '</div>' : '') +
+        '<header class="section section--sm"><h3 class="section__title">Metadata</h3></header>' +
+        '<dl class="meta">' + rows.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl>';
+    }
+    // Same panel in the list and inside the View modal.
+    function panelHtml(r) {
+      return '<header class="side-panel__header"><div class="panel-head">' +
+          '<span class="sticker sticker--outline sticker--info" aria-hidden="true">' + icon(r.n.icon) + '</span>' +
+          '<h2 class="side-panel__title panel-head__title">' + esc(r.n.name) + '</h2></div>' +
+          '<button class="btn btn--borderless btn--icon side-panel__close" type="button" aria-label="Close" data-panel-close>' + icon('times') + '</button></header>' +
+        '<nav class="tabs panel-tabs" role="tablist">' + PANEL_TABS.map(function (t, i) {
+          return '<span class="nav-tip"><button class="tabs__tab' + (i ? '' : ' is-active') + '" role="tab" type="button" aria-selected="' + !i + '" aria-label="' + t[0] + '">' + icon(t[1]) + '</button>' +
+            '<span class="tooltip tooltip--top nav-tip__bubble" role="tooltip">' + t[0] + '</span></span>';
+        }).join('') + '</nav>' +
+        '<div class="side-panel__body"><div data-pane="details">' + metaHtml(r) + '</div><p data-pane="other" hidden></p></div>';
+    }
+    function previewHtml(n) {
+      var tbtn = function (label, ic) { return '<button class="btn btn--translucent btn--sm btn--icon" type="button" aria-label="' + label + '">' + icon(ic) + '</button>'; };
+      if (!n.size) {
+        return '<div class="view-modal__preview view-modal__preview--content"><h3>' + esc(n.name) + '</h3>' +
+          '<p>' + esc(n.name) + ' gathers the goals, audiences and key messages the team agreed on for this initiative.</p>' +
+          '<p>Use it as the single reference when briefing agencies, preparing landing pages or reviewing related assets before they are published.</p></div>';
+      }
+      var bar = n.icon === 'document-image'
+        ? tbtn('Zoom Out', 'hr') + '<span class="viewer-bar__text">100%</span>' + tbtn('Zoom In', 'plus')
+        : '<span class="viewer-bar__text">Page 1 / 4</span>' + tbtn('Page Above', 'caret-top') + tbtn('Page Below', 'caret-bottom') + tbtn('Expand', 'full-size');
+      return '<div class="view-modal__preview"><div class="view-modal__media' + (n.icon === 'document-image' ? '' : ' view-modal__media--page') + '">' + icon(n.icon, 'lexicon-icon-2xl') + '</div><div class="viewer-bar">' + bar + '</div></div>';
+    }
+
+    var vm = $('view-modal'), listDetails = $('list-details'), rowMenuEl = $('row-menu');
+    var viewState = null, menuRow = null, viewOpener = null;
+    function renderView() {
+      var r = viewState.list[viewState.i], many = viewState.list.length > 1;
+      vm.innerHTML = '<div class="modal view-modal" role="dialog" aria-modal="true" aria-labelledby="vm-title">' +
+        '<header class="modal__header"><h2 class="modal__title view-modal__title" id="vm-title">' + esc(r.n.name) + '</h2>' +
+          '<div class="view-modal__actions">' +
+            '<button class="btn btn--borderless btn--sm btn--icon' + (viewState.panel ? ' is-active' : '') + '" type="button" aria-label="Show Details" aria-pressed="' + viewState.panel + '" data-vm="info">' + icon('info-circle-open') + '</button>' +
+            (r.n.size ? '<a class="btn btn--primary btn--sm" href="#" data-vm="download">' + icon('download') + 'Download</a>' : '') +
+            '<button class="btn btn--borderless btn--sm btn--icon modal__close" type="button" aria-label="Close" data-vm="close">' + icon('times') + '</button>' +
+          '</div></header>' +
+        '<div class="modal__body"><div class="view-modal__stage">' + previewHtml(r.n) +
+          (many ? '<button class="btn btn--secondary btn--icon view-modal__nav view-modal__nav--prev" type="button" aria-label="Previous" data-vm="prev">' + icon('angle-left') + '</button>' +
+                  '<button class="btn btn--secondary btn--icon view-modal__nav view-modal__nav--next" type="button" aria-label="Next" data-vm="next">' + icon('angle-right') + '</button>' : '') +
+          '</div>' + (viewState.panel ? '<aside class="side-panel side-panel--lg" aria-label="Details">' + panelHtml(r) + '</aside>' : '') +
+        '</div>' +
+        '<footer class="modal__footer">' + (viewState.i + 1) + ' of ' + viewState.list.length + '</footer></div>';
+    }
+    function openView(row) {
+      closeDetails();
+      viewState = { list: ROWS.filter(function (x) { return x.g === row.g; }), i: 0, panel: false };
+      viewState.i = viewState.list.indexOf(row);
+      renderView();
+      vm.hidden = false;
+      vm.querySelector('[data-vm="close"]').focus();
+    }
+    function closeView() {
+      if (!viewState) return;
+      viewState = null; vm.hidden = true; vm.innerHTML = '';
+      if (viewOpener && document.contains(viewOpener)) viewOpener.focus();
+    }
+    function stepView(d) {
+      var n = viewState.list.length;
+      if (n < 2) return;
+      viewState.i = (viewState.i + d + n) % n;   // circular, as the product
+      renderView();
+    }
+    function openDetails(row) {
+      listDetails.innerHTML = panelHtml(row);
+      listDetails.hidden = false;
+      document.body.classList.add('has-details');
+    }
+    function closeDetails() {
+      listDetails.hidden = true; listDetails.innerHTML = '';
+      document.body.classList.remove('has-details');
+    }
+    function closeRowMenu() { rowMenuEl.hidden = true; }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var trigger = t.closest('[data-row-menu]');
+      if (trigger) {
+        var b = trigger.getBoundingClientRect();
+        menuRow = ROWS[+trigger.getAttribute('data-row-menu')];
+        viewOpener = trigger;
+        rowMenuEl.style.setProperty('--row-menu-top', (b.bottom + 4) + 'px');
+        rowMenuEl.style.setProperty('--row-menu-right', (window.innerWidth - b.right) + 'px');
+        $('row-menu-edit').setAttribute('href', href(menuRow.space, menuRow.path.concat(EDIT)));
+        rowMenuEl.hidden = false;
+        return;
+      }
+      var action = t.closest('[data-row-action]');
+      closeRowMenu();
+      if (action && menuRow) {
+        if (action.getAttribute('data-row-action') === 'view') openView(menuRow); else openDetails(menuRow);
+        return;
+      }
+      // Panel: close and (visual) tabs — in the list or inside the modal.
+      if (t.closest('[data-panel-close]')) {
+        if (t.closest('#view-modal')) { viewState.panel = false; renderView(); } else closeDetails();
+        return;
+      }
+      var tab = t.closest('.panel-tabs .tabs__tab');
+      if (tab) {
+        var panel = tab.closest('.side-panel'), label = tab.getAttribute('aria-label');
+        panel.querySelectorAll('.tabs__tab').forEach(function (x) { x.classList.toggle('is-active', x === tab); x.setAttribute('aria-selected', String(x === tab)); });
+        panel.querySelector('[data-pane="details"]').hidden = label !== 'Details';
+        var other = panel.querySelector('[data-pane="other"]');
+        other.hidden = label === 'Details'; other.textContent = label;
+        return;
+      }
+      var vmAct = t.closest('[data-vm]');
+      if (vmAct && viewState) {
+        var a = vmAct.getAttribute('data-vm');
+        if (a === 'download') e.preventDefault();
+        else if (a === 'close') closeView();
+        else if (a === 'info') { viewState.panel = !viewState.panel; renderView(); }
+        else stepView(a === 'prev' ? -1 : 1);
+        return;
+      }
+      if (t === vm) closeView();   // backdrop
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeRowMenu(); if (viewState) closeView(); else closeDetails(); return; }
+      if (!viewState || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') stepView(-1); else if (e.key === 'ArrowRight') stepView(1);
+    });
+    window.addEventListener('scroll', closeRowMenu, true);
 
     // ── Route: environment / Side Menu item / path ───────────────
     // location.hash is '#/<env>/<item>/<path…>'. The leading '/' keeps it
@@ -1049,21 +1394,50 @@
 
     // Detail: the open asset, or null while navigating. lastPlace is where
     // Back returns to (the last non-detail screen seen in this visit).
-    var lastPlace = null;
-    function openAsset() {
-      var r = current === 'cms' && SPACES[currentItem] ? resolve(currentItem, currentSegs) : null;
+    // Edit is the asset's route plus a trailing 'edit' segment.
+    var navless = false;
+    var wasDetail = false;
+    var lastPlace = null, editing = false, detailKey = null, editFromDetail = false, pinnedBeforeEdit = false;
+    function assetAt(label, segs) {
+      var r = rootOf(label) ? resolve(label, segs) : null;
       return r && r.node && !r.children ? r.node : null;
     }
+    function assetSegs() { return editing ? currentSegs.slice(0, -1) : currentSegs; }
+    function openAsset() { return assetAt(currentItem, assetSegs()); }
 
     function showItem(label, segs) {
       var env = ENVS[current];
       currentItem = label;
       currentSegs = (segs || []).slice();
-      var html = env ? viewHtml(label, currentSegs) : null;
+      ROWS.length = 0; closeRowMenu(); closeDetails(); if (viewState) { viewOpener = null; closeView(); }
+      var wasNavless = navless;
+      var wasEditing = editing;
+      editing = currentSegs.length > 1 && currentSegs[currentSegs.length - 1] === EDIT && !!assetAt(label, currentSegs.slice(0, -1));
+      // CMS: an asset's own route (an old link) is its editor too.
+      if (!editing && current === 'cms' && assetAt(label, currentSegs)) { currentSegs.push(EDIT); editing = true; }
+      var key = label + '/' + assetSegs().join('/');
+      // Can Back simply step back in history? From the detail (site) or
+      // from any screen seen in this visit (CMS, where there is no detail).
+      if (editing && !wasEditing) editFromDetail = current === 'cms' ? !!lastPlace : detailKey === key;
+      var html = !env ? null : editing ? editView(openAsset()) : viewHtml(label, currentSegs);
       // Top Bar: the Side Menu item while navigating; Back + the item's own
       // name once it's open (the menu keeps marking its Space).
       var asset = openAsset();
-      document.body.classList.toggle('is-detail', !!asset);
+      detailKey = asset && !editing ? key : null;
+      document.body.classList.toggle('is-detail', !!asset && !editing);
+
+      navless = editing;
+      // Editing hides the Side Menu; it comes back as it was on the way out.
+      // Coming back from edit or detail, the pointer is still where Back
+      // was — on or next to the toggle. Hover only counts once the user
+      // moves onto the toggle, so the Side Menu doesn't jump out on the way back.
+      if ((wasNavless && !navless) || (document.body.classList.contains('is-detail') === false && wasDetail)) { if (window.LexiconNav && LexiconNav.holdPeek) LexiconNav.holdPeek(); }
+      wasDetail = document.body.classList.contains('is-detail');
+      document.body.classList.toggle('is-edit', navless);
+      if (navless !== wasNavless && window.LexiconNav) {
+        if (navless) { pinnedBeforeEdit = LexiconNav.isPinned(); LexiconNav.setPinned(false); }
+        else if (pinnedBeforeEdit) LexiconNav.setPinned(true);
+      }
       document.body.classList.toggle('is-space-root', current === 'cms' && !!SPACES[label] && !currentSegs.length);
       document.querySelector('.top-bar__title').textContent = asset ? asset.name : pageTitle(label);
       if (!asset) lastPlace = '/' + enc([current, currentItem].concat(currentSegs));
@@ -1084,7 +1458,16 @@
     document.addEventListener('side-menu:select', function (e) { showItem(e.detail.label, []); });
 
     // Back: where you came from; on a direct link, up to the parent folder.
+    // Leaving edit (Back, Cancel, Save, Publish) returns to where it was
+    // opened from: the detail in a site, the list or Home in CMS. On a
+    // direct link: the detail (site) or the parent folder (CMS).
+    function exitEdit() {
+      if (editFromDetail) history.back();
+      else location.replace('#/' + enc([current, currentItem].concat(current === 'cms' ? assetSegs().slice(0, -1) : assetSegs())));
+    }
+    document.querySelectorAll('[data-edit-exit]').forEach(function (b) { b.addEventListener('click', exitEdit); });
     $('detail-back').addEventListener('click', function () {
+      if (editing) { exitEdit(); return; }
       location.hash = lastPlace || '/' + enc([current, currentItem].concat(currentSegs.slice(0, -1)));
     });
 
