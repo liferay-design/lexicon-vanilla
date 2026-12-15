@@ -101,6 +101,13 @@
       background: var(--blue-l5);
       color: var(--color-primary);
     }
+    .env-home__media.is-initials {
+      background: var(--color-success-l2);
+      border: 1px solid var(--color-success);
+      color: var(--color-success);
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-bold);
+    }
     .env-home__media.is-global .lexicon-icon { height: var(--spacing-9); width: var(--spacing-9); }
     .env-home__title {
       color: var(--color-dark);
@@ -113,6 +120,42 @@
       font-size: var(--font-size-md);
       margin: 0;
       max-width: 40ch;
+    }
+
+    /* ── User in the Top Bar ──
+       Avatar-only 32px button (avatar fills it) at the far right; the user menu drops down
+       right-aligned. No scroll cap, so the head tooltip isn't clipped. The
+       Dark / Light switch sits in the head's right corner. */
+    /* Flex wrapper: an inline button in a block div adds line-box descender
+       space (37px), which stretched the bar past its 56px. */
+    .top-bar__user { display: flex; }
+    .top-bar__user .side-menu__user-trigger { border-radius: var(--rounded-full); gap: 0; padding: 0; }
+    /* 32px avatar fills the button — same size as the grid trigger. */
+    .top-bar__user .side-menu__user-avatar { height: var(--spacing-8); width: var(--spacing-8); }
+    .top-bar__user .side-menu__user-menu {
+      bottom: auto;
+      left: auto;
+      max-height: none;
+      overflow: visible;
+      right: 0;
+      top: calc(100% + var(--spacing-2));
+    }
+    .user-menu__head {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      padding-right: var(--spacing-3);
+    }
+    .user-menu__head .btn { text-transform: none; }
+    /* Tip below the button, arrow at its right end so it stays inside the
+       viewport (the button sits at the menu's right edge). Arrow 12px in
+       from the bubble's edge = 16px button centre − 4px. */
+    .user-menu__tip {
+      left: auto;
+      letter-spacing: normal;
+      right: calc(var(--spacing-1) - var(--spacing-2));   /* −2px */
+      text-transform: none;
+      transform: none;
     }
 
     /* Environment switch: brief fade on the page so the jump reads as a
@@ -175,6 +218,76 @@
         </div>
       </nav>
     </div>
+    <!-- User: avatar-only trigger; same .side-menu__user behaviour (navigation.js), opens downward. -->
+    <div class="side-menu__user top-bar__user">
+      <button class="top-bar__btn side-menu__user-trigger" type="button" aria-label="Lukas Kyle" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
+        <span class="side-menu__user-avatar">
+          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=72&h=72&fit=crop&auto=format" alt="">
+        </span>
+      </button>
+    <ul class="dropdown side-menu__user-menu" id="user-menu" role="menu">
+      <!-- Head: name + Dark / Light switch (this page) in the right corner —
+           moon (→ dark) / sun (→ light). -->
+      <li class="dropdown__group-title user-menu__head" role="presentation">
+        <span>Lukas Kyle</span>
+        <span class="nav-tip">
+          <button class="btn btn--borderless btn--sm btn--icon" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="lexicon-icon" id="theme-icon"><use href="#moon"></use></svg>
+          </button>
+          <span class="tooltip tooltip--top tooltip--align-end nav-tip__bubble user-menu__tip" id="theme-tip" role="tooltip">Switch to dark mode</span>
+        </span>
+      </li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Sites</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My CMS Homepage</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Profile</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Dashboard</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Notifications</span>
+        <svg class="lexicon-icon dropdown__item-meta" aria-label="Unread"><use href="#simple-circle"></use></svg>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Shared Content</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Submissions</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Workflow Tasks</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Account Settings</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Connected Applications</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Organizations</span>
+      </button></li>
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">My Subscriptions</span>
+      </button></li>
+
+      <li class="dropdown__divider" role="separator"></li>
+
+      <li><button class="dropdown__item" type="button" role="menuitem">
+        <span class="dropdown__item-text">Sign Out</span>
+      </button></li>
+    </ul>
+    </div>
   </div>
 </header>
 
@@ -185,18 +298,11 @@
 <aside class="side-menu" id="side-menu" tabindex="-1">
 
   <div class="side-menu__header">
-    <span class="side-menu__title" id="sm-title">Control Panel</span>
+    <span class="side-menu__title" data-env-label>Control Panel</span>
     <div class="side-menu__actions">
       <button class="btn btn--borderless btn--sm btn--icon side-menu__close" type="button" aria-label="Close">
         <svg class="lexicon-icon"><use href="#times"></use></svg>
       </button>
-      <!-- Dark / Light switch (this page) — moon (→ dark) / sun (→ light). -->
-      <span class="nav-tip">
-        <button class="btn btn--borderless btn--sm btn--icon" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-          <svg class="lexicon-icon" id="theme-icon"><use href="#moon"></use></svg>
-        </button>
-        <span class="tooltip tooltip--top nav-tip__bubble" id="theme-tip" role="tooltip">Switch to dark mode</span>
-      </span>
     </div>
   </div>
 
@@ -214,71 +320,6 @@
 
   <div class="side-menu__body">
     <ul class="side-menu__groups" id="sm-groups"></ul>
-  </div>
-
-  <div class="side-menu__footer">
-    <div class="side-menu__user">
-      <button class="side-menu__user-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu">
-        <span class="side-menu__user-avatar">
-          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=72&h=72&fit=crop&auto=format" alt="">
-        </span>
-        <span class="side-menu__user-name">Lukas Kyle</span>
-        <svg class="lexicon-icon lexicon-icon-sm side-menu__user-caret"><use href="#caret-bottom"></use></svg>
-      </button>
-      <ul class="dropdown side-menu__user-menu" id="user-menu" role="menu">
-        <li class="dropdown__group-title" role="presentation">Lukas Kyle</li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Sites</span>
-          <svg class="lexicon-icon dropdown__item-meta"><use href="#sites"></use></svg>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My CMS Homepage</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Profile</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Dashboard</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Notifications</span>
-          <svg class="lexicon-icon dropdown__item-meta" aria-label="Unread"><use href="#simple-circle"></use></svg>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Shared Content</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Submissions</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Workflow Tasks</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Account Settings</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Connected Applications</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Organizations</span>
-        </button></li>
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">My Subscriptions</span>
-        </button></li>
-
-        <li class="dropdown__divider" role="separator"></li>
-
-        <li><button class="dropdown__item" type="button" role="menuitem">
-          <span class="dropdown__item-text">Sign Out</span>
-        </button></li>
-      </ul>
-    </div>
   </div>
 
 </aside>
@@ -349,7 +390,7 @@
 <!-- ════════════════════════════════════════════════════════════════
      Environments + Global Menu
      ─ ENVS is the single source of truth: each entry feeds the Global
-       Menu item, the Side Menu (brand, title, nav) and the page.
+       Menu item, the Side Menu (environment row, nav) and the page.
      ─ Current environment lives in location.hash (#/cms, #/site-global…),
        so reloads keep it and Back/Forward walks the jumps — file:// safe.
      ════════════════════════════════════════════════════════════════ -->
@@ -366,7 +407,7 @@
     var ENVS = {
       // Products area
       'cms': {
-        kind: 'product', label: 'Content Management', img: '../product-icons/cms-20.svg', tagline: 'Create, organize and share content across your spaces.',
+        kind: 'product', label: 'CMS', img: '../product-icons/cms-20.svg', tagline: 'Create, organize and share content across your spaces.',
         nav: [
           { items: [['Home', 'home'], ['Dashboard', 'analytics'], ['Shared with Me', 'users']], active: 'Home' },
           { group: 'Assets', open: true, items: [['All', 'sheets'], ['Contents', 'catalog'], ['Files', 'documents-and-media']] },
@@ -427,8 +468,10 @@
         ]
       },
       // Sites area
-      'site-liferay-dxp': {
-        kind: 'site', logo: true, label: 'Liferay DXP Site', img: 'img/site-liferay-dxp.svg', tagline: 'Build and manage the pages and content of this site.',
+      // No logo on purpose: initials sticker, so it never reads as the
+      // "Liferay DXP" product title above it.
+      'site-test': {
+        kind: 'site', initials: 'ST', label: 'Site Test', tagline: 'Build and manage the pages and content of this site.',
         nav: siteNav()
       },
       // Global Site: shown only if the user has access — fixed last in the list.
@@ -459,6 +502,9 @@
     function sticker(env, size) {
       if (env.icon) {
         return '<span class="sticker' + size + ' global-menu__sticker--global" aria-hidden="true">' + icon(env.icon, 'lexicon-icon-sm') + '</span>';
+      }
+      if (env.initials) {
+        return '<span class="sticker' + size + ' sticker--outline sticker--success" aria-hidden="true">' + esc(env.initials) + '</span>';
       }
       var cls = env.kind === 'product' ? ' global-menu__sticker'
               : env.logo ? ' global-menu__sticker--logo' : '';
@@ -530,13 +576,15 @@
       });
       var groups = $('sm-groups');
       groups.innerHTML = html;
-      $('sm-title').textContent = env.label;
+      document.querySelectorAll('[data-env-label]').forEach(function (el) { el.textContent = env.label; });
 
-      // Brand in the toggle: product artwork or site thumbnail / glyph.
+      // Toggle brand: product artwork, site logo / initials or the Global glyph.
       var brand = $('env-brand');
       brand.classList.toggle('top-bar__brand--contain', env.kind === 'product' || !!env.logo);
       brand.classList.toggle('top-bar__brand--global', !!env.icon);
-      brand.innerHTML = env.icon ? icon(env.icon) : '<img src="' + env.img + '" alt="">';
+      brand.classList.toggle('sticker--outline', !!env.initials);
+      brand.classList.toggle('sticker--success', !!env.initials);
+      brand.innerHTML = env.icon ? icon(env.icon) : env.initials ? esc(env.initials) : '<img src="' + env.img + '" alt="">';
 
       var body = document.querySelector('.side-menu__body');
       if (body) body.scrollTop = 0;
@@ -547,8 +595,9 @@
     // thumbnail, or the Global globe glyph.
     function renderHome(env) {
       var media = $('env-home-media');
-      media.className = 'env-home__media' + (env.kind === 'site' ? ' is-site' : '') + (env.icon ? ' is-global' : '');
+      media.className = 'env-home__media' + (env.kind === 'site' ? ' is-site' : '') + (env.icon ? ' is-global' : '') + (env.initials ? ' is-initials' : '');
       media.innerHTML = env.icon ? icon(env.icon)
+        : env.initials ? esc(env.initials)
         : '<img src="' + (env.kind === 'product' ? env.img.replace('-20.svg', '-40.svg') : env.img) + '" alt="">';
       $('env-home-title').textContent = env.label;
       $('env-home-text').textContent = env.tagline || '';
