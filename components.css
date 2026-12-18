@@ -2824,7 +2824,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(57, 58, 74, 0.85);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2835,7 +2835,7 @@
 .modal {
   background: var(--color-white);
   border-radius: var(--rounded-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-modal);
   font-family: var(--font-family-base);
   width: 100%;
   max-width: 600px;
@@ -2843,6 +2843,10 @@
   flex-direction: column;
   max-height: calc(100vh - var(--spacing-9));
   overflow: hidden;
+}
+
+@media (max-width: 575px) {
+  .modal { box-shadow: var(--shadow-modal-xs); }
 }
 
 .modal__header {
