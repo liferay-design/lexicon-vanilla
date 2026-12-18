@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dropdown Proposal for Lexicon</title>
+
+  <!-- Lexicon kit — in this order -->
+  <script>(function(){
+    var S=['light','light-hc','dark','dark-hc'];
+    function apply(){try{
+      var r=document.documentElement;
+      var s=localStorage.getItem('vanilla-skin')||'light';
+      S.forEach(function(c){r.classList.remove(c);});
+      r.classList.add(S.indexOf(s)>-1?s:'light');
+    }catch(e){}}
+    apply();
+    window.addEventListener('pageshow',apply);
+  })()</script>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../tokens-high-contrast.css">
+  <link rel="stylesheet" href="../tokens-dark.css">
+  <link rel="stylesheet" href="../components.css">
+  <script src="../icons.js"></script>
+
+  <style>
+    /* Page composition + proposed Dropdown additions (.sd-*). Tokens only. */
+    * { min-width: 0; }
+    body { margin: 0; font-family: var(--font-family-base); font-size: var(--font-size-base); line-height: var(--line-height-base); background: var(--color-white); color: var(--color-dark); }
+    [hidden] { display: none !important; }
+    .wrap { max-width: calc(var(--spacing-10) * 26); margin: 0 auto; padding: 0 var(--spacing-7); }
+    .hero { padding: var(--spacing-7) 0 var(--spacing-6); }
+    h1 { margin: 0 0 var(--spacing-4); font-size: var(--font-size-3xl); line-height: 1.15; }
+    h2 { margin: 0 0 var(--spacing-4); font-size: var(--font-size-xl); } h3 { margin: 0 0 var(--spacing-3); font-size: var(--font-size-md); }
+    p { margin: 0 0 var(--spacing-4); max-width: 72ch; }
+    .hero p { margin: 0; max-width: none; }
+    section.doc { padding: var(--spacing-9) 0; border-top: 1px solid var(--color-secondary-l3); }
+    code { font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+    pre { margin: 0 0 var(--spacing-7); padding: var(--spacing-5); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); overflow-x: auto; font-size: var(--font-size-sm); line-height: 1.6; }
+    .scroll { overflow-x: auto; } .scroll table { min-width: calc(var(--spacing-10) * 18); }
+    .table td, .table th { vertical-align: top; white-space: normal; text-align: left; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-10) * 6)), 1fr)); gap: var(--spacing-7); }
+    .cols ul, .cols ol, .panel ul { margin: 0; padding-left: var(--spacing-6); display: grid; gap: var(--spacing-3); }
+
+    /* Playground */
+    .play { display: grid; grid-template-columns: calc(var(--spacing-9) * 6) minmax(0, 1fr) calc(var(--spacing-9) * 8); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); margin-bottom: var(--spacing-9); }
+    .examples { border-right: 1px solid var(--color-secondary-l3); } .examples h2 { margin: 0; padding: var(--spacing-6) var(--spacing-5) var(--spacing-4); font-size: var(--font-size-md); }
+    .case { display: block; width: 100%; padding: var(--spacing-3) var(--spacing-5); border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    .case small { display: block; font-size: var(--font-size-sm); opacity: .75; }
+    .case:hover { background: var(--color-light-l1); } .case[aria-pressed=true] { background: var(--color-primary-l3); box-shadow: inset var(--spacing-2) 0 0 var(--color-primary); }
+    .case:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+    .stage { position: relative; padding: var(--spacing-7); min-height: calc(var(--spacing-9) * 15); background: var(--color-light-l1); }
+    .stage__log { position: absolute; left: var(--spacing-7); right: var(--spacing-7); bottom: var(--spacing-5); margin: 0; }
+    .panel { border-left: 1px solid var(--color-secondary-l3); padding: var(--spacing-6); display: grid; gap: var(--spacing-6); align-content: start; }
+    .panel p { margin: 0; } .panel .btn-group { flex-wrap: wrap; }
+    @media (max-width: 1099px) { .play { grid-template-columns: minmax(0, 1fr); } .examples { border-right: 0; border-bottom: 1px solid var(--color-secondary-l3); } .cases { display: flex; overflow-x: auto; } .case { flex: 0 0 calc(var(--spacing-9) * 4.5); } .case[aria-pressed=true] { box-shadow: inset 0 calc(-1 * var(--spacing-2)) 0 var(--color-primary); } .panel { border-left: 0; border-top: 1px solid var(--color-secondary-l3); } }
+
+    /* Proposed component: header and footer stay put, only the list scrolls */
+    .sd { position: relative; display: inline-block; }
+    .sd-menu { position: absolute; z-index: 60; left: 0; top: calc(100% + var(--spacing-3)); box-sizing: border-box; width: calc(var(--spacing-9) * 6); max-height: min(calc(var(--spacing-9) * 12.5), calc(100vh - var(--spacing-9))); padding: 0; display: flex; flex-direction: column; text-align: left; }
+    @media (max-width: 767px) { .sd-menu { max-height: min(calc(var(--spacing-9) * 10), calc(100vh - var(--spacing-9))); } }
+    .sd-menu > * { flex: none; }
+    .sd-menu .sd-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--spacing-3) 0; }
+    .sd-search { padding: var(--spacing-4) var(--spacing-5) var(--spacing-3); }
+    .sd-back { display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-3) 0; font-weight: var(--font-weight-bold); }
+    .sd-menu .dropdown__item { box-sizing: border-box; outline: 0; align-items: flex-start; }
+    .sd-menu .dropdown__item .lexicon-icon { margin-top: var(--spacing-1); }
+    .sd-menu .dropdown__item-text { flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .sd-menu .dropdown__item.is-current, .sd-menu .dropdown__item:focus-visible { background: var(--color-primary-l3); color: var(--color-dark); box-shadow: inset 0 0 0 2px var(--color-primary); }
+    .sd-menu mark { background: none; color: var(--color-dark); font-weight: var(--font-weight-bold); }
+    .sd-menu .dropdown__footer { margin: 0; padding: var(--spacing-4) var(--spacing-5); display: grid; gap: var(--spacing-3); }
+    .sd-menu .dropdown__footer .btn { width: 100%; justify-content: center; }
+    .sd-msg { padding: var(--spacing-5); display: grid; gap: var(--spacing-4); justify-items: start; overflow-wrap: anywhere; }
+    .sd-msg .loading-animation { justify-self: center; }
+    /* Row actions: the trigger sits at the right edge and submenus open to the left */
+    .sd--end { display: block; width: max-content; margin-left: auto; } .sd--end .sd-menu { left: auto; right: 0; }
+    .sd-menu.sd-sub { right: calc(var(--spacing-9) * 6 + var(--spacing-1)); top: 0; }
+    .sd-menu .is-danger, .sd-menu .is-danger .lexicon-icon { color: var(--color-danger); }
+    .sd-dates { padding: var(--spacing-4) var(--spacing-5); display: grid; gap: var(--spacing-4); }
+    .sd-dates label { display: grid; gap: var(--spacing-2); font-weight: var(--font-weight-bold); }
+
+    /* Static context around the trigger, one check per choice, and the page number menu */
+    .sd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); } .sd-bar > span { pointer-events: none; }
+    .sd-check { color: var(--color-dark); } .sd-menu .dropdown__item:not([aria-checked=true]):not([aria-selected=true]) .sd-check { visibility: hidden; }
+    .sd-menu .label { flex: none; } .sd-menu .has-tag { gap: var(--spacing-2); } .sd-menu .has-tag .dropdown__item-text { white-space: nowrap; display: block; }
+
+    .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-5); margin-bottom: var(--spacing-5); }
+    .rule { padding: var(--spacing-4) var(--spacing-5); border: 1px solid var(--color-secondary-l3); border-radius: var(--rounded-md); }
+    .rule.is-on { border-color: var(--color-secondary); background: var(--color-light); }
+    .rule h2 { margin: 0 0 var(--spacing-2); font-size: var(--font-size-base); } .rule p { margin: 0; font-size: var(--font-size-sm); }
+    @media (max-width: 1099px) { .rules { gap: var(--spacing-3); } } @media (max-width: 767px) { .rules { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 767px) { .wrap { padding: 0 var(--spacing-5); } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>One Dropdown to Rule Them All</h1>
+    <p>A proposal for the Lexicon and Clay teams: the same Dropdown for every menu, with three simple rules. Pick an example, and the rule it follows turns gray.</p>
+  </header>
+
+  <div class="rules" id="sd-rules" role="group" aria-label="The three rules">
+    <div class="rule" data-rule="short"><h2>Up to 15 items</h2><p>A plain menu, as it is today.</p></div>
+    <div class="rule" data-rule="long"><h2>More than 15 items</h2><p>Search on top. It stays in place while the list scrolls.</p></div>
+    <div class="rule" data-rule="actions"><h2>Menus of actions</h2><p>Every action has an icon. No search, so 15 actions at most.</p></div>
+  </div>
+
+  <div class="play">
+    <div class="examples"><h2 id="sd-casesTitle">Examples</h2><nav class="cases" id="sd-cases" aria-labelledby="sd-casesTitle"></nav></div>
+    <div class="stage" id="sd-stage"><div class="sd-bar"><span class="sd-bar" id="sd-before" aria-hidden="true"></span><div class="sd" id="sd-root"></div><span class="sd-bar" id="sd-after" aria-hidden="true"></span></div><p class="stage__log" id="sd-log" role="status"></p></div>
+    <div class="panel">
+      <div><h3 id="sd-name"></h3><p id="sd-why"></p></div>
+      <div id="sd-countBox"><h3 id="sd-countLabel"></h3><div class="slider" id="sd-slider"><div class="slider__field"><input type="range" class="slider__input" id="sd-n" min="1" aria-labelledby="sd-countLabel"></div><span class="slider__value" id="sd-nv"></span></div></div>
+      <div><h3>What the menu shows</h3><ul id="sd-out" aria-live="polite"></ul></div>
+      <div id="sd-groupBox"><label class="toggle toggle--sm"><input type="checkbox" class="toggle__input" id="sd-group" role="switch" checked><span class="toggle__track"><span class="toggle__dot"></span></span><span class="toggle__label">Groups</span></label></div>
+      <div id="sd-stateBox"><h3 id="sd-stateLabel">State</h3><div class="btn-group" id="sd-states" role="group" aria-labelledby="sd-stateLabel"></div></div>
+      <div><h3>In the portal today</h3><p id="sd-today"></p></div>
+    </div>
+  </div>
+
+  <section class="doc">
+    <h2>The rules in detail</h2>
+    <p>Count the items this person can see on the first level, each time the menu opens. If the list loads in parts, count all of it and search all of it. The number never changes while the menu is open.</p>
+    <div class="cols">
+      <div><h3>Size and scroll</h3><ul><li>The menu is 240px wide. It is 500px high at most, 400px on small screens, and never taller than the window.</li><li>When the items do not fit, the list scrolls. It depends on the height, not on the number of items, because titles and long names take space too.</li><li>Only the list scrolls. The search field, the Back button and the footer always stay in place.</li></ul></div>
+      <div><h3>Groups and order</h3><ul><li>Groups are optional. Use them when the items are of different kinds, and leave them out when they are all alike.</li><li>If people can save favorites, show them as the first group.</li><li>Group by meaning. Up to 7 items per group is a guide that helps people scan, not a limit of memory.</li><li>Give groups a title when people create or choose. Use dividers in action menus.</li><li>Order actions by how often people use them, and long lists from A to Z.</li></ul></div>
+      <div><h3>Action menus</h3><ul><li>If there are more than 15, leave out the actions people already see outside the menu.</li><li>Similar actions can share a submenu. For example, Copy opens Copy To and Duplicate.</li></ul></div>
+      <div><h3>Items</h3><ul><li>In one menu, all items have an icon or none does.</li><li>Disable an action that is not available now. Hide it only if it can never apply.</li><li>Delete goes last, with its icon and its name. It asks for confirmation or can be undone.</li></ul></div>
+      <div><h3>Choosing</h3><ul><li><b>One choice:</b> a check marks it, and the menu closes.</li><li><b>Several choices:</b> checkboxes, the number selected, and the menu stays open until Apply.</li></ul></div>
+      <div><h3>A second level</h3><ul><li><b>Filters:</b> the values open in the same panel, with a Back button.</li><li><b>Actions:</b> variants open at the side with a click, the Right arrow or the pointer. On small screens they open in the same panel.</li></ul></div>
+      <div><h3>Keyboard and focus</h3><ul><li>Arrows move, Enter chooses, and Escape goes back one step.</li><li>With search, focus starts in the field and stays there while the arrows move through the list.</li><li>When the menu closes, focus returns to its button.</li></ul></div>
+      <div><h3>When not to use a Dropdown</h3><ul><li>To pick pages, sites, assets or users, use the Item Selector. Also when every type leads to it, as Add in Launches.</li><li>In a form, use Picker or Multi Select.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="doc">
+    <h2>What changes in Clay</h2>
+    <p><code>ClayDropDownWithItems</code> already draws the search field, groups, dividers, caption and footer. The proposal adds one value to a prop it already has.</p>
+    <pre>&lt;ClayDropDownWithItems
+  items={items}
+  searchable="auto"   // new: shows search with more than 15 items
+  trigger={trigger}
+/&gt;</pre>
+    <div class="cols">
+      <div><h3>With “auto”, Clay also</h3><ul><li>Filters the items by name.</li><li>Keeps the search field and the footer in place while the list scrolls.</li><li>Hides groups and dividers with no matches.</li><li>Shows the number of results, also to screen readers, and the no results message.</li><li>Keeps focus in the search field while the arrow keys move through the list.</li><li>Clears the search when the menu closes.</li></ul></div>
+      <div><h3>Why it helps</h3><ul><li>Today screens write their own filter. The CMS field menu, the category filter fragment and the dropdown taglib all do.</li><li>Groups need nothing new: each screen decides when it passes the items.</li><li>Screens that pass <code>true</code> or <code>false</code> keep working as they do now.</li></ul></div>
+      <div><h3>Can come later</h3><ul><li>The same behavior in <code>ClayDropDownWithDrilldown</code>, for filters.</li><li>A short wait before a submenu opens or closes, so people can reach it with the pointer.</li></ul></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fold = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  var svg = function (n, c) { return '<svg class="lexicon-icon ' + (c || '') + '" aria-hidden="true"><use href="#' + n + '"></use></svg>'; };
+  var list = function (s, group, icon, color) { return s.split(',').map(function (n) { return { name: n, group: group, icon: icon, color: color }; }); };
+
+  // ── Sample data ──
+  var STRUCT = 'Event,FAQ,Press Release,Recipe,Store Location,Job Offer,Case Study,Testimonial,Product Sheet,Team Member,Coupon,Banner,Podcast Episode,Webinar,Partner,Glossary Term,Policy,Contract,Course,Lesson,Quiz,Survey,Award,Research Paper,White Paper,Release Note,Service,Branch Office,Agent Profile,Campaign,Newsletter,Interview,Photo Story,Travel Guide,Destination,Hotel,Restaurant,Menu Item,Vehicle,Dealer,Insurance Plan,Claim Guide,Loan Product,Exchange Notice,Legal Notice,Cookie Notice,Accessibility Statement for Public Services,Support Plan,Known Issue,Roadmap Item,Community Group,Volunteer Role,Grant,Scholarship,Department,Academic Program,Library Guide,Exhibition,Artist,Collection,Tour,Ticket Type,Season Pass,Sponsor';
+  var TAGS = 'autumn,b2b,black-friday,brand,campaign,customer-story,demo,developer,europe,events,featured,finance,halloween,health,homepage,how-to,insurance,internal,launch,legal,loyalty,mobile,new,onboarding,partners,press,pricing,product,promotion,retail,seasonal,security,spring,summer,support,training,travel,video,winter,workshop';
+  var FILES = 'Brand Asset,Brochure,Invoice,Logo,Manual,Photo,Presentation,Price List,Report,Spreadsheet,Template,Audio Track'; // custom file types, sample names
+  // Every type that CMS can create: built-in ones plus two custom lists, mixed so the slider grows both
+  var TYPES = (function () { var a = list(STRUCT, 'Content Structures', 'web-content'), b = list(FILES, 'File Types', 'document-default'), o = []; a.forEach(function (t, i) { o.push(t); if (b[i]) o.push(b[i]); }); return o; })();
+  var LANGS = 'en-US,ar-SA,ca-ES,zh-CN,nl-NL,fi-FI,fr-FR,de-DE,hu-HU,ja-JP,pt-BR,es-ES,sv-SE,it-IT,pl-PL,ro-RO,da-DK,el-GR,cs-CZ,tr-TR,uk-UA,ko-KR';
+  var LNAMES = 'English (United States),Arabic,Catalan,Chinese (China),Dutch,Finnish,French,German,Hungarian,Japanese,Portuguese (Brazil),Spanish,Swedish,Italian,Polish,Romanian,Danish,Greek,Czech,Turkish,Ukrainian,Korean'.split(/,(?! )/);
+  var ghost = function (label, icon, cls) { return '<span class="btn btn--sm ' + (cls || 'btn--borderless') + '">' + (icon ? svg(icon) : '') + label + '</span>'; };
+
+  // kind: options (create, filter) | actions. A group in `plain` gets a divider instead of a title.
+  var CASES = [
+    { id: 'cms', area: 'CMS', app: 'All', name: 'New', trigger: 'New', kind: 'options', look: 'create', noun: 'items', n: 29, max: 81, groups: ['Contents', 'Files', 'Content Structures', 'File Types'],
+      items: list('Basic Web Content', 'Contents', 'forms').concat(list('Single File', 'Files', 'upload'), list('Multiple Files', 'Files', 'upload-multiple'), list('Blog', 'Contents', 'blogs'), list('External Video', 'Files', 'video'), TYPES), after: 'opens the editor',
+      why: 'Every type of content and file people can add: five built-in ones, plus the structures and file types each customer creates.', today: 'Built-in types first, then content structures and file types mixed in one A to Z list. No titles, search or limit.' },
+    { id: 'filter', area: 'CMS', app: 'All', name: 'Filter', trigger: 'Filter', icon: 'filter', kind: 'options', noun: 'items', n: 13, max: 13, groups: ['Filter By', 'Filter by Date'], values: true,
+      items: list('Space,Type,Category,Tags,Project,Extension,Author,Status', 'Filter By').concat(list('Create Date,Display Date,Expiration Date,Modified Date,Review Date', 'Filter by Date')), after: '',
+      why: 'Thirteen filters in two groups. Each one opens its values. Try Type, Tags or Create Date.', today: 'A “Filters” title and a search field always show, and both scroll away with the list.' },
+    { id: 'actions', area: 'CMS', app: 'All', name: 'Row actions', label: 'Actions', kind: 'actions', look: 'act', noun: 'items', n: 14, max: 14, groups: ['Edit', 'Organize', 'Delete'], plain: ['Edit', 'Organize', 'Delete'],
+      subs: { 'Update Dates': 'Expiration Date,Review Date', Copy: 'Copy To,Duplicate', Permissions: 'Permissions,Reset to Default Permissions' },
+      items: list('Edit', 'Edit', 'pencil').concat(list('View', 'Edit', 'view'), list('Show Details', 'Edit', 'info-circle-open'), list('Translate', 'Edit', 'automatic-translate'), list('Expire', 'Edit', 'time'), list('Update Dates', 'Edit', 'calendar'), list('View History', 'Edit', 'date-time'), list('Move', 'Organize', 'move-folder'), list('Copy', 'Organize', 'copy'), list('Export for Translation', 'Organize', 'upload'), list('Import Translation', 'Organize', 'download'), list('Share', 'Organize', 'share'), list('Permissions', 'Organize', 'password-policies'), list('Delete', 'Delete', 'trash', 'is-danger')), after: 'runs on this item',
+      why: 'Fourteen actions with icons. Three of them open a submenu with their variants.', today: 'One list of 14 with no dividers. Update Dates, Copy and Permissions open at the side.' },
+    { id: 'fields', area: 'CMS', app: 'Structure Builder', name: 'Add field', label: 'Add Field', kind: 'options', look: 'plus', noun: 'items', n: 16, max: 16, groups: ['Group', 'Fields', 'Related'], plain: ['Group', 'Fields', 'Related'],
+      items: list('Group', 'Group', 'fieldset').concat(list('Text', 'Fields', 'custom-field'), list('Long Text', 'Fields', 'field-area'), list('Rich Text', 'Fields', 'textbox'), list('Numeric', 'Fields', 'number'), list('Decimal', 'Fields', 'decimal'), list('Select from List', 'Fields', 'select'), list('Phone Number', 'Fields', 'phone'), list('Date', 'Fields', 'calendar'), list('Date and Time', 'Fields', 'date-time'), list('Email', 'Fields', 'envelope-closed'), list('Boolean', 'Fields', 'check-square'), list('Upload', 'Fields', 'upload'), list('Select Related Content', 'Related', 'select-from-list'), list('Referenced Content Structure', 'Related', 'edit-layout'), list('Location', 'Fields', 'maps')), after: 'is added to the structure',
+      why: 'Between 14 and 16 items, depending on which features are turned on.', today: 'Search always shows. The screen filters the items and removes empty groups itself.' },
+    { id: 'lang', area: 'DXP', app: 'Translations', name: 'Language', kind: 'options', look: 'lang', noun: 'items', n: 13, max: 22, groups: ['Languages'], plain: ['Languages'], single: true, on: ['en-US'],
+      items: list(LANGS, 'Languages').map(function (t, i) { t.icon = t.name.toLowerCase(); t.alt = LNAMES[i]; t.tag = i ? [2, 6, 11].indexOf(i) > -1 ? ['Translated', 'success'] : ['Not Translated', 'warning'] : ['Default', 'info']; return t; }), after: 'is the language now',
+      why: 'Each item has a flag and a status. Statuses are samples.', today: 'At least nine components draw their own language menu, with different labels.' }
+  ];
+  var EXAMPLE = { cms: 'CMS: New Asset', fields: 'CMS: Add Field', filter: 'CMS: Filter', actions: 'CMS: Row Actions', lang: 'DXP: Language' };
+  CASES = Object.keys(EXAMPLE).map(function (id) { return CASES.filter(function (x) { return x.id === id; })[0]; });
+  var VALUES = { Type: 'Basic Web Content,Blog,External Video,Single File,' + STRUCT.split(',').slice(0, 16).join(), Category: 'Company,Industries,Products,Regions,Services', Project: 'Brand Refresh,Spring Campaign,Website Launch', Extension: 'docx,jpg,mp4,pdf,png,pptx,svg,xlsx', Status: 'Approved,Draft,Expired,Pending,Scheduled', Tags: TAGS, Structure: STRUCT, Space: 'Brand,Marketing,Sales,Support', Author: 'Ana Ruiz,Ben Cole,Carla Diaz,Dev Patel,Eva Lind,Farid Aziz,Grace Kim,Hugo Martin,Ines Costa' };
+
+  // ── The rule, in one place ──
+  var MENU_MAX = 15;
+  function rule(kind, count) { return kind === 'actions' ? kind : count > MENU_MAX ? 'long' : 'short'; }
+
+  // ── Component ──
+  var root = $('sd-root'), c, n, mode = 'ready', open = false, lvl, sub = null, q, cur, hover, checked = {}, grouped = true;
+  var all = function () { return c.items.slice(0, n); };
+  var small = function () { return window.matchMedia('(max-width: 767px)').matches; };
+  var current = function () { return c.items.filter(function (t) { return checked[c.id + '/' + t.name]; }).map(function (t) { return t.name; }); };
+  function level() { // the list on screen: the menu, or the values of one filter
+    if (lvl && c.subs) return { title: lvl, noun: 'items', items: list(c.subs[lvl], lvl), groups: [lvl], plain: [lvl] };
+    if (lvl && / Date$/.test(lvl)) return { title: lvl, date: true, multi: true, items: [], groups: [], plain: [] };
+    if (lvl) return { multi: true, title: lvl, noun: 'items', items: list(VALUES[lvl] || 'Option One,Option Two,Option Three', lvl), groups: [lvl], plain: [lvl], search: rule('options', (VALUES[lvl] || '').split(',').length) === 'long' };
+    var items = all(), k = rule(c.kind, items.length);
+    if (!grouped) { // one list: built-in types first, then A to Z
+      if (c.id === 'cms') items = items.slice(0, 5).concat(items.slice(5).sort(function (a, b) { return a.name.localeCompare(b.name); }));
+      return { single: c.single, noun: c.noun, items: items.map(function (t) { return Object.assign({}, t, { group: 'Items' }); }), groups: ['Items'], plain: ['Items'], search: k === 'long' };
+    }
+    return { multi: c.multi, single: c.single, noun: c.noun, items: items, groups: c.groups, plain: c.plain || [], search: k === 'long' };
+  }
+  function hit(name) {
+    var s = q.trim(), i = s ? fold(name).indexOf(fold(s)) : -1;
+    return i < 0 ? esc(name) : esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + s.length)) + '</mark>' + esc(name.slice(i + s.length));
+  }
+  function listHTML(L) {
+    var isList = L.search || L.multi, role = isList ? 'option' : L.single ? 'menuitemradio' : 'menuitem', k = 0, s = fold(q.trim()), more = function (x) { return !lvl && (c.values || c.subs && c.subs[x]); };
+    var row = function (attrs, inner, sel) { return '<div class="dropdown__item' + (/Delete"/.test(attrs) && c.kind === 'actions' && !lvl ? ' is-danger' : '') + (/has-tag/.test(inner) ? ' has-tag' : '') + '" id="sd-row-' + (k++) + '" role="' + role + '"' + (isList ? ' aria-selected="' + !!sel + '"' : L.single ? ' aria-checked="' + !!sel + '"' : '') + (L.search ? ' ' : ' tabindex="-1" ') + attrs + '>' + inner + '</div>'; };
+    var item = function (t) {
+      var key = (lvl || c.id) + '/' + t.name, on = (L.multi || L.single) && checked[key];
+      var lead = L.multi ? '<span class="checkbox" aria-hidden="true" inert><input type="checkbox" class="checkbox__input" tabindex="-1"' + (on ? ' checked' : '') + '><span class="checkbox__box">' + svg('check-small', 'checkbox__icon checkbox__icon--check') + '</span></span>'
+        : (L.single ? svg('check', 'sd-check') : '') + (t.icon ? svg(t.icon, 'dropdown__item-icon') : '');
+      return row('data-pick="' + esc(t.name) + '"' + (t.alt ? ' title="' + t.alt + '" aria-label="' + [t.name, t.alt, t.tag[0]].join(', ') + '"' : '') + (!lvl && c.subs && c.subs[t.name] ? ' aria-haspopup="menu" aria-expanded="false"' : ''), lead + '<span class="dropdown__item-text">' + hit(t.name) + '</span>' + (t.tag ? '<span data-k="has-tag" class="label label--sm label--' + t.tag[1] + '">' + t.tag[0] + '</span>' : '') + (more(t.name) ? svg('angle-right-small', 'dropdown__item-meta') : ''), on);
+    };
+    var items = L.items.filter(function (t) { return !s || fold(t.name + ' ' + (t.alt || '')).indexOf(s) > -1; });
+    var sep = '<div class="dropdown__divider" role="' + (isList ? 'presentation' : 'separator') + '"></div>';
+    var title = function (g) { return '<div class="dropdown__group-title" aria-hidden="true">' + esc(g) + '</div>'; };
+    var out = [];
+    L.groups.forEach(function (g) {
+      var it = items.filter(function (t) { return t.group === g; }), hasTitle = L.plain.indexOf(g) < 0;
+      if (!it.length) return;
+      if (/Structures|File Types|Favorites|Tags|Types/.test(g)) it.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      out.push((out.length && !hasTitle ? sep : '') + '<div role="group" aria-label="' + esc(g) + '">' + (hasTitle ? title(g) : '') + it.map(item).join('') + '</div>');
+    });
+    return { html: out.join(''), shown: items.length };
+  }
+  function render() { // whole component; typing only calls refresh(), so the field keeps focus
+    var L = level(), icon = c.icon ? svg(c.icon) : '', label = c.trigger; sub = null; root.className = 'sd' + (c.look === 'act' ? ' sd--end' : ''); $('sd-before').innerHTML = c.before ? c.before() : ''; $('sd-after').innerHTML = c.afterBar ? c.afterBar() : ''; $('sd-before').hidden = !c.before; $('sd-after').hidden = !c.afterBar;
+    var iconOnly = /^(act|plus)$/.test(c.look), now = c.look === 'lang' && current()[0];
+    var isDialog = L.search || L.multi || mode !== 'ready', isList = L.multi || L.search;
+    root.innerHTML = '<button class="btn ' + (c.look === 'create' ? 'btn--primary' : c.look === 'act' ? 'btn--borderless btn--icon' : iconOnly ? 'btn--secondary btn--icon' : 'btn--secondary') + ' btn--sm" type="button" id="sd-trigger" aria-controls="sd-menu" aria-haspopup="' + (isDialog ? 'dialog' : isList ? 'listbox' : 'menu') + '" aria-expanded="' + open + '"' + (c.label || now ? ' aria-label="' + (c.label || 'Language: ' + now) + '"' : '') + '>' + (c.look === 'act' ? svg('ellipsis-v')  : c.look === 'plus' ? svg('plus') : now ? svg(now.toLowerCase()) + now + svg('caret-bottom') : icon + esc(label) + svg('caret-bottom')) + '</button>' +
+      '<div class="dropdown sd-menu" id="sd-menu"' + (isDialog ? ' role="dialog"' : '') + ' aria-label="' + esc(c.name) + '"' + (open ? '' : ' hidden') + '>' +
+      (L.title ? '<div class="sd-back"><button class="btn btn--borderless btn--sm btn--icon" type="button" data-back aria-label="Back">' + svg('angle-left') + '</button>' + esc(L.title) + '</div>' : '') +
+      (mode !== 'ready' ? '<div class="sd-msg" role="status">' + (mode === 'loading' ? '<span class="loading-animation loading-animation-sm loading-animation-secondary" role="img" aria-label="Loading"></span>' : '<span>The ' + c.noun + ' could not be loaded.</span><button class="btn btn--secondary btn--sm" type="button" data-retry>Retry</button>') + '</div></div>' :
+        (L.search ? '<div class="sd-search"><div class="search"><input class="input__field search__field" id="sd-q" type="text" autocomplete="off" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="sd-list" aria-label="Search ' + L.noun + '" placeholder="Search"><button class="search__clear" type="button" data-clear aria-label="Clear" hidden>' + svg('times-circle-full') + '</button><button class="search__submit" type="button" tabindex="-1" aria-hidden="true">' + svg('search') + '</button></div></div>' : '') +
+        '<div class="sd-list" id="sd-list" tabindex="-1" role="' + (isList ? 'listbox' : 'menu') + '"' + (L.multi ? ' aria-multiselectable="true"' : '') + ' aria-label="' + esc(c.name) + '"></div><div class="sd-msg" id="sd-empty" hidden></div>' + (L.date ? '<div class="sd-dates"><label>From<input class="input__field" type="date"></label><label>To<input class="input__field" type="date"></label></div>' : '') +
+        (L.search || L.multi && lvl ? '<div class="dropdown__footer">' + (L.search || L.multi && !L.date ? '<span class="dropdown__caption" id="sd-caption" role="status"></span>' : '') + (L.multi && lvl ? '<button class="btn btn--primary btn--sm" type="button" data-apply>Apply</button>' : '') + '</div>' : '') + '</div>');
+    if (mode === 'ready') { if ($('sd-q')) $('sd-q').value = q; refresh(); }
+  }
+  function refresh() {
+    var L = level(), out = listHTML(L), el = $('sd-list'), s = q.trim();
+    el.innerHTML = out.html; el.hidden = !out.html; el.scrollTop = 0;
+    $('sd-empty').hidden = !!out.html || !!L.date;
+    if (!out.html) $('sd-empty').innerHTML = '<span>No ' + L.noun + ' match “' + esc(s) + '”' + (lvl ? ' in ' + esc(L.title) : '') + '.</span><button class="btn btn--secondary btn--sm" type="button" data-clear>Clear Search</button>';
+    if ($('sd-caption')) $('sd-caption').textContent = (s ? out.shown + ' of ' : '') + L.items.length + ' ' + L.noun + (L.multi ? ', ' + picked() + ' selected' : '');
+    if (open && !lvl && !s) { $('sd-scroll').hidden = el.scrollHeight <= el.clientHeight + 1; $('sd-scroll').textContent = 'Scroll, because the items do not fit' + (L.search ? '. Search stays in place' : ''); }
+    if (L.search) { root.querySelector('.search__clear').hidden = !q; setCur(s && out.html ? 0 : -1); }
+  }
+  var picked = function () { return Object.keys(checked).filter(function (x) { return checked[x] && x.indexOf(lvl + '/') === 0; }).length; };
+  var rows = function () { return [].slice.call(root.querySelectorAll('#sd-list .dropdown__item')); };
+  function setCur(i) {
+    var rs = rows(), f = $('sd-q'); cur = i;
+    rs.forEach(function (el, k) { el.classList.toggle('is-current', k === i); });
+    if (rs[i]) { f.setAttribute('aria-activedescendant', rs[i].id); var b = $('sd-list'), e = rs[i]; if (e.offsetTop < b.scrollTop + b.offsetTop) b.scrollTop = e.offsetTop - b.offsetTop; else if (e.offsetTop + e.offsetHeight > b.scrollTop + b.offsetTop + b.clientHeight) b.scrollTop = e.offsetTop + e.offsetHeight - b.offsetTop - b.clientHeight; }
+    else f.removeAttribute('aria-activedescendant');
+  }
+  function focusStart(from) {
+    var rs = rows(), i = rs.findIndex(function (x) { return from && x.dataset.pick === from; });
+    if ($('sd-q')) { $('sd-q').focus({ preventScroll: true }); if (i > -1) setCur(i); return; }
+    (rs[i] || rs.filter(function (x) { return x.getAttribute('aria-selected') === 'true' && !level().multi || x.getAttribute('aria-checked') === 'true'; })[0] || rs[0] || root.querySelector('.sd-dates input') || root.querySelector('[data-retry]') || $('sd-trigger')).focus({ preventScroll: true });
+  }
+  function setOpen(v, quiet) { open = v; lvl = null; q = ''; cur = -1; render(); if (quiet) return; if (v) focusStart(); else $('sd-trigger').focus({ preventScroll: true }); }
+  function go(l, from) { lvl = l; q = ''; cur = -1; render(); focusStart(from); }
+  // Submenu at the side. On small screens the variants open in the same panel.
+  function closeSub(focus) { if (!sub) return; var p = sub.row; sub.el.remove(); sub = null; p.setAttribute('aria-expanded', false); p.classList.remove('is-current'); if (focus) p.focus({ preventScroll: true }); }
+  function openSub(el, focus) {
+    if (small()) return go(el.dataset.pick);
+    if (!sub || sub.row !== el) {
+      closeSub();
+      var d = document.createElement('div'); d.className = 'dropdown sd-menu sd-sub'; d.id = 'sd-sub'; d.setAttribute('role', 'menu'); d.setAttribute('aria-label', el.dataset.pick);
+      d.innerHTML = '<div class="sd-list" tabindex="-1" role="presentation">' + c.subs[el.dataset.pick].split(',').map(function (x) { return '<div class="dropdown__item" role="menuitem" tabindex="-1" data-leaf="' + x + '"><span class="dropdown__item-text">' + x + '</span></div>'; }).join('') + '</div>';
+      root.appendChild(d); d.style.top = el.getBoundingClientRect().top - root.getBoundingClientRect().top - d.querySelector('.dropdown__item').offsetTop + 'px';
+      sub = { el: d, row: el }; el.setAttribute('aria-expanded', true); el.classList.add('is-current');
+    }
+    if (focus) sub.el.querySelector('.dropdown__item').focus({ preventScroll: true });
+  }
+  var back = function () { go(null, lvl); };
+  var say = function (t) { $('sd-log').textContent = t; };
+  function clearQ() { q = ''; $('sd-q').value = ''; refresh(); $('sd-q').focus(); }
+  function activate(el) {
+    if (!el) return;
+    var name = el.dataset.pick;
+    if (el.dataset.leaf) { setOpen(false); return say('“' + el.dataset.leaf + '” ' + c.after + '.'); }
+    if (c.values && !lvl) return go(name);
+    if (c.subs && !lvl && c.subs[name]) return openSub(el, true);
+    if (c.single) c.items.forEach(function (t) { var same = c.items.filter(function (x) { return x.name === name; })[0]; if (c.groups.length === 1 || c.fixed ? t.group === same.group : true) checked[c.id + '/' + t.name] = t === same; });
+    if (lvl && !c.subs || c.multi) { // multiple: stays open, only this row changes
+      var key = (lvl || c.id) + '/' + name; if (c.multi && checked[key] && current().length === 1) return say('At least one column must remain visible.'); checked[key] = !checked[key];
+      el.setAttribute('aria-selected', checked[key]); el.querySelector('input').checked = checked[key]; if ($('sd-caption')) $('sd-caption').textContent = $('sd-caption').textContent.replace(/\d+ selected/, picked() + ' selected'); return;
+    }
+    setOpen(false); say(name === 'Delete' ? 'Delete asks for confirmation first.' : '“' + name + '” ' + c.after + '.');
+  }
+
+  root.addEventListener('mousedown', function (e) { if (e.target.closest('.sd-menu') && !e.target.closest('input')) e.preventDefault(); });
+  root.addEventListener('click', function (e) {
+    var h = function (s) { return e.target.closest(s); };
+    if (h('#sd-trigger')) setOpen(!open);
+    else if (h('.dropdown__item')) { e.preventDefault(); activate(h('.dropdown__item')); }
+    else if (h('[data-back]')) back();
+    else if (h('[data-clear]')) clearQ();
+    else if (h('[data-retry]')) { mode = 'ready'; states(); render(); focusStart(); }
+    else if (h('[data-apply]')) { var v = lvl, k = Object.keys(checked).filter(function (x) { return checked[x] && x.indexOf(v + '/') === 0; }).length; setOpen(false); say(/ Date$/.test(v) ? v + ' applied.' : v + ': ' + k + ' selected.'); }
+  });
+  root.addEventListener('mouseover', function (e) { var el = e.target.closest('#sd-list .dropdown__item'); if (!el || !c.subs || lvl || small()) return; clearTimeout(hover); if (sub && sub.row === el) return; hover = setTimeout(function () { if (!open || lvl || !el.isConnected) return; if (c.subs[el.dataset.pick]) openSub(el); else closeSub(); }, 300); }); // time to cross other rows on the way to the submenu
+  root.addEventListener('mouseover', function (e) { if (e.target.closest('#sd-sub')) clearTimeout(hover); });
+  root.addEventListener('mouseleave', function () { clearTimeout(hover); });
+  root.addEventListener('focusout', function (e) { if (open && e.relatedTarget && !root.contains(e.relatedTarget)) setOpen(false, true); });
+  root.addEventListener('input', function (e) { if (e.target.id === 'sd-q') { q = e.target.value; refresh(); } });
+  root.addEventListener('keydown', function (e) {
+    var key = e.key;
+    if (e.target.id === 'sd-trigger') { if (key === 'ArrowDown') { e.preventDefault(); if (open) focusStart(); else setOpen(true); } else if (key === 'Escape' && open) setOpen(false); return; }
+    if (key === 'Escape' && sub) { e.preventDefault(); return closeSub(true); }
+    if (key === 'Escape') { e.preventDefault(); if (q) clearQ(); else if (lvl) back(); else setOpen(false); return; }
+    var inSub = sub && sub.el.contains(e.target), rs = inSub ? [].slice.call(sub.el.querySelectorAll('.dropdown__item')) : rows(), inQ = e.target.id === 'sd-q', i = inQ ? cur : rs.indexOf(e.target);
+    var to = function (k) { e.preventDefault(); if (inQ) setCur(k); else if (rs[k]) rs[k].focus(); };
+    if (!inQ && i < 0) return;
+    if (inSub && (key === 'ArrowLeft' || key === 'ArrowRight')) { e.preventDefault(); return closeSub(true); }
+    if (sub && !inSub && /^(Arrow(Up|Down)|Home|End)$/.test(key)) closeSub();
+    if (key === 'ArrowDown' && rs.length) to((i + 1) % rs.length);
+    else if (key === 'ArrowUp' && rs.length) to((i <= 0 ? rs.length : i) - 1);
+    else if (!inQ && key === 'Home') to(0);
+    else if (!inQ && key === 'End') to(rs.length - 1);
+    else if (key === 'ArrowRight' && rs[i] && !q && !lvl && (c.values || c.subs && c.subs[rs[i].dataset.pick])) { e.preventDefault(); activate(rs[i]); }
+    else if (key === 'ArrowLeft' && lvl && !q) { e.preventDefault(); back(); }
+    else if (key === 'Enter' || key === ' ' && !inQ) { e.preventDefault(); activate(rs[i]); }
+    else if (key === 'Tab' && !inQ && !level().multi) setOpen(false, true);
+    else if (!inQ && key.length === 1 && /\S/.test(key)) for (var k = 1; k <= rs.length; k++) { var j = (i + k) % rs.length; if (!fold(rs[j].textContent.trim()).indexOf(fold(key))) { to(j); break; } }
+  });
+  $('sd-stage').addEventListener('mousedown', function (e) { if (open && !root.contains(e.target)) setOpen(false, true); });
+
+  // ── Playground ──
+  $('sd-cases').innerHTML = CASES.map(function (x) { return '<button class="case" type="button" data-id="' + x.id + '" aria-pressed="false">' + EXAMPLE[x.id] + '</button>'; }).join('');
+  function states() { $('sd-states').innerHTML = ['ready', 'loading', 'error'].map(function (m) { return '<button class="btn btn--secondary btn--sm' + (m === mode ? ' is-active' : '') + '" type="button" data-m="' + m + '" aria-pressed="' + (m === mode) + '">' + m[0].toUpperCase() + m.slice(1) + '</button>'; }).join(''); }
+  function explain() {
+    var k = rule(c.kind, n), o = [], used = c.groups.filter(function (g) { return all().some(function (t) { return t.group === g; }); }), titled = used.filter(function (g) { return (c.plain || []).indexOf(g) < 0; });
+    if (!grouped) used = titled = [];
+    {
+      o.push(k === 'long' ? 'Search, because ' + n + ' is more than 15' : k === 'actions' ? 'No search. Action menus never have it' : 'No search. ' + n + ' is 15 or less');
+      if (c.subs) o.push('Submenus for ' + Object.keys(c.subs).join(', '));
+      if (titled.length) o.push('Groups with a title: ' + titled.join(', ')); else if (used.length > 1) o.push('Dividers between groups'); else if (!grouped) o.push('One list, with no groups');
+      if (c.single) o.push(titled.length > 1 ? 'A check in each group' : 'A check on the current choice');
+      if (c.multi) o.push('Checkboxes. The menu stays open');
+      if (c.values) o.push('Each filter opens its values');
+    }
+    $('sd-out').innerHTML = o.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '<li id="sd-scroll" hidden></li>';
+    $('sd-today').textContent = c.today;
+    [].forEach.call($('sd-rules').children, function (d) { var on = d.dataset.rule === k; d.classList.toggle('is-on', on); if (on) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    $('sd-nv').textContent = n; $('sd-slider').style.setProperty('--value', (n - 1) / (c.max - 1) * 100);
+  }
+  function show(id, count) {
+    c = CASES.filter(function (x) { return x.id === id; })[0] || CASES[0]; n = Math.min(Math.max(count || c.n, 1), c.max || c.n); mode = 'ready'; checked = {}; (c.on || []).forEach(function (x) { checked[c.id + '/' + x] = true; });
+    [].forEach.call($('sd-cases').querySelectorAll('.case'), function (b) { b.setAttribute('aria-pressed', b.dataset.id === c.id); if (b.dataset.id === c.id) $('sd-cases').scrollLeft = b.offsetLeft - $('sd-cases').offsetLeft; });
+    $('sd-name').textContent = EXAMPLE[c.id]; $('sd-why').textContent = c.why; grouped = true; $('sd-group').checked = true; $('sd-groupBox').hidden = c.groups.length < 2; say('');
+    $('sd-countLabel').textContent = 'Number of items'; $('sd-n').max = c.max; $('sd-countBox').hidden = c.id === 'actions' || !!c.fixed; $('sd-n').value = n;
+    states(); explain(); setOpen(true, true);
+  }
+  $('sd-cases').addEventListener('click', function (e) { var b = e.target.closest('[data-id]'); if (b) { try { history.replaceState(null, '', '#' + b.dataset.id); } catch (x) {} show(b.dataset.id); } });
+  $('sd-n').addEventListener('input', function () { n = +this.value; mode = 'ready'; states(); explain(); setOpen(true, true); });
+  $('sd-group').addEventListener('change', function () { grouped = this.checked; explain(); setOpen(true, true); });
+  $('sd-states').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b) { mode = b.dataset.m; states(); setOpen(true, true); } });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
