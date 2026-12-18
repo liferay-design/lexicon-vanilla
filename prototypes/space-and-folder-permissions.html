@@ -721,6 +721,22 @@ button.pim-mv-name.is-strong:hover{text-decoration:underline}
 .pim-fs-gcap{margin:16px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#272833}
 #pim-fs-unsaved>.pim-fs-gcap:first-child{margin-top:5px}
 .pim-fs-cons{margin:6px 0 0;font-size:12px;line-height:17px;color:#6b6c7e}
+.pim-fs-alert{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;font-size:12px;line-height:17px}
+.pim-fs-alert>.lexicon-icon{flex:none;margin-top:2px}
+.pim-fs-gcap.is-failed{display:flex;align-items:center;gap:6px;color:#c31212}
+.pim-fs-gcap.is-failed .lexicon-icon{width:12px;height:12px;flex:none}
+.pim-fs-alert+#pim-fs-unsaved>.pim-fs-gcap:first-child{margin-top:20px}
+/* Small screens: one column, and the summary cards (Unsaved changes first) go before the content, right under the header */
+@media (max-width:767.98px){
+ body:has(.pim-fs-aside){min-width:0!important}
+ #app:has(.pim-fs-aside){min-width:0}
+ .pim-edit-scroll.pim-fs{flex-direction:column;overflow:auto}
+ .pim-edit-scroll.pim-fs>.pim-fs-nav{width:auto;flex:none}
+ .pim-edit-scroll.pim-fs>.pim-edit-canvas{flex:none;overflow:visible;order:2}
+ .pim-edit-scroll.pim-fs>.pim-fs-aside{order:1;width:auto;border-left:0;border-bottom:1px solid #e7e7ed;padding:16px 24px}
+ .pim-fs-aside>.pim-fs-card:last-child{order:-1}
+ .pim-fp-header .pim-split{flex-wrap:nowrap}
+}
 .pim-fp-msec{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #cdced9;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b6c7e}
 .pim-fp-msec:not(:first-child){margin-top:24px}
 .pim-fp-mlist{margin:0;padding-left:20px;font-size:14px;color:#272833}
@@ -2594,14 +2610,17 @@ function fpDraft(P,k){S.fpd=S.fpd&&S.fpd._pid===P.id?S.fpd:{_pid:P.id,secs:{},re
 const fpSecChanged=(P,k)=>!!(S.fpd&&S.fpd._pid===P.id&&S.fpd.secs[k]&&(fpNorm(S.fpd.secs[k])!==fpNorm(fpEff(P,k))||(S.fpd.restore[k]&&((P.fperms&&P.fperms[k])||fpOutdated(P,k)))));
 const fpChanged=P=>fpSecsOf(P).some(([k])=>fpSecChanged(P,k));
 // Unsaved changes panel for permissions: grouped by tab, with the consequence of saving under each group
-function permUnsaved(diff,groups,solo){if(!diff.length)return '<p class="pim-fs-txt">Nothing changed yet.</p>';const li=a=>`<ul class="pim-fs-list">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+// partial save failure: what was updated left the card; the alert says why the rest is still here
+function fpFailLabels(P){const f=S.fpFail;if(!f||f.pid!==P.id)return [];return fpSecsOf(P).filter(([k])=>f.keys.includes(k)&&fpSecChanged(P,k)).map(([,l])=>l);}
+function fpFailAlert(P){const f=S.fpFail,n=fpFailLabels(P);if(!n.length)return '';const names=n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];return `<div class="alert alert-danger pim-fs-alert" role="alert">${ic('exclamation-full')}<div><strong>Error:</strong> ${f.own?'Folder permissions updated. ':''}Default permissions for ${names} could not be updated. Try again.</div></div>`;}
+function permUnsaved(diff,groups,solo,failed){if(!diff.length)return '<p class="pim-fs-txt">Nothing changed yet.</p>';const li=a=>`<ul class="pim-fs-list">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  if(!groups)return li(diff.map(x=>x.replace(/ \([^)]*\)$/,'')))+`<p class="pim-fs-cons">${solo}</p>`;
- return groups.map(([sc,l,cons])=>{const its=diff.filter(x=>x.endsWith(` (${sc})`)).map(x=>x.slice(0,-(sc.length+3))).concat(diff.filter(x=>x.startsWith(l+': ')).map(x=>{const r=x.slice(l.length+2);return r.charAt(0).toUpperCase()+r.slice(1);}));return its.length?`<p class="pim-fs-gcap">${l}</p>${li(its)}<p class="pim-fs-cons">${cons}</p>`:'';}).join('');}
+ return groups.map(([sc,l,cons])=>{const its=diff.filter(x=>x.endsWith(` (${sc})`)).map(x=>x.slice(0,-(sc.length+3))).concat(diff.filter(x=>x.startsWith(l+': ')).map(x=>{const r=x.slice(l.length+2);return r.charAt(0).toUpperCase()+r.slice(1);}));const bad=failed&&failed.includes(l);return its.length?`<p class="pim-fs-gcap${bad?' is-failed':''}">${bad?ic('exclamation-full'):''}${l}${bad?'<span class="sr-only"> (not updated)</span>':''}</p>${li(its)}${bad?'':`<p class="pim-fs-cons">${cons}</p>`}`:'';}).join('');}
 function fpDiff(P){const out=[];fpSecsOf(P).forEach(([k,l])=>{if(!fpSecChanged(P,k))return;const was=fpEff(P,k),now=S.fpd.secs[k],sc=k==='folder'?'this folder':l.toLowerCase();let n=0;
   FP_ROLES.forEach(([r])=>{const w=was[r]||[],v=now[r]||[];v.filter(x=>!w.includes(x)).forEach(x=>{out.push(`${r} can now ${x} (${sc})`);n++;});w.filter(x=>!v.includes(x)).forEach(x=>{out.push(`${r} can no longer ${x} (${sc})`);n++;});});
   if(!n)out.push(`${l}: reset to ${fpUp(P)?'parent folder':'space'} defaults`);});return out;}
-function fpCommit(P){fpSecsOf(P).forEach(([k])=>{if(!fpSecChanged(P,k))return;const up=fpUp(P),base=fpBase(P,k),d=S.fpd.secs[k];P.fperms=P.fperms||{};
-  P.fp=P.fp||{};if(fpNorm(d)===fpNorm(base)){delete P.fperms[k];P.fp[k]=JSON.parse(JSON.stringify(base));}else P.fperms[k]={roles:JSON.parse(JSON.stringify(d)),by:'Test Test',on:'Oct 21, 2026'};});S.fpd=null;}
+function fpCommit(P,only){fpSecsOf(P).forEach(([k])=>{if(only&&!only.includes(k))return;if(!fpSecChanged(P,k))return;const up=fpUp(P),base=fpBase(P,k),d=S.fpd.secs[k];P.fperms=P.fperms||{};
+  P.fp=P.fp||{};if(fpNorm(d)===fpNorm(base)){delete P.fperms[k];P.fp[k]=JSON.parse(JSON.stringify(base));}else P.fperms[k]={roles:JSON.parse(JSON.stringify(d)),by:'Test Test',on:'Oct 21, 2026'};});if(!only)S.fpd=null;}
 // items reached by Save and Apply to Items: subfolders and products at any depth (custom count is placeholder data for now)
 const hasFp=id=>{const f=S.parents.find(x=>x.id===id)||(S.af||[]).find(x=>x.id===id);return !!(f&&f.fperms&&Object.keys(f.fperms).length);};
 const fpItems=P=>{const subs=fpTreeIds(P).slice(1),ms=fpEntsOf(P),total=subs.length+ms.length,custom=subs.filter(hasFp).length+ms.filter(c=>!!c.perms).length;return {total,custom,follow:total-custom};};
@@ -2618,7 +2637,7 @@ function folderPermsView(){const P=fpCur();if(!P)return '';const k=S.fpTab||'fol
   <div class="actions"><button class="btn btn-unstyled btn-cancel" type="button" data-a="fp-cancel">Cancel</button>${dd('fp-savedd',o=>`<div class="btn-group pim-split" role="group"><button class="btn btn-primary btn-sm pim-split-main" type="button" data-a="fp-save">Save</button><button class="btn btn-primary btn-sm pim-split-toggle dropdown-toggle" type="button" data-a="dd" data-dd-id="fp-savedd" aria-haspopup="true" aria-expanded="${o}" aria-label="More save options">${ic('caret-bottom')}</button></div>`,`<div class="pim-row-menu"><button class="dropdown-item pim-row-item" type="button" role="menuitem" data-a="fp-apply-open">${ic('propagation')}<span class="pim-row-label">Save and Apply to Items</span></button></div>`,true)}</div></header>`;
  const it=fpItems(P),diff=fpDiff(P),cu=it.custom;
  const aside=`<aside class="pim-fs-aside" aria-label="Folder summary"><section class="pim-fs-card"><h2 class="pim-fs-title">Inside this folder</h2><div class="pim-fs-row"><span>Subfolders</span><strong>${fpSubsN(P)}</strong></div><div class="pim-fs-row"><span>Entries</span><strong>${fpEntsOf(P).length}</strong></div></section>
-  <section class="pim-fs-card"><h2 class="pim-fs-title">Unsaved changes</h2><div id="pim-fs-unsaved">${permUnsaved(diff,fpSecsOf(P).map(([k,l])=>[k==='folder'?'this folder':l.toLowerCase(),l,k==='folder'?'Saving changes only this folder.':`Saving changes only new ${l.toLowerCase()}. To update existing ones, use Save and Apply to Items.`]))}</div></section></aside>`;
+  <section class="pim-fs-card"><h2 class="pim-fs-title">Unsaved changes</h2>${fpFailAlert(P)}<div id="pim-fs-unsaved">${permUnsaved(diff,fpSecsOf(P).map(([k,l])=>[k==='folder'?'this folder':l.toLowerCase(),l,k==='folder'?'Saving changes only this folder.':`Saving changes only new ${l.toLowerCase()}. To update existing ones, use Save and Apply to Items.`]),null,fpFailLabels(P))}</div></section></aside>`;
  return `<div class="pim-edit">${head}<div class="pim-edit-scroll pim-fs pim-no-vbar">${nav}<div class="pim-edit-canvas pim-fp-canvas"><div class="pim-fp">
   <h2 class="pim-fs-h pim-fp-h">${title}</h2><p class="pim-fs-intro">${desc}</p>
   <div class="pim-fp-status"><span class="pim-fp-sico" aria-hidden="true">${ic('info-circle')}</span>${PS.b}${restoreBtn('fp-restore',src,PS.canRestore)}</div>
@@ -3441,8 +3460,8 @@ document.addEventListener('click',e=>{
   case 'sp-apply-go':{const sp=S.spPermsId;const wh=S.modal.what||'defaults',tot=permApplyTotal(true,null,wh),uw=wh==='defaults'?'folder':'item',lbl=wh==='defaults'?'Defaults':'Permissions',to=tot===1?'1 '+uw:tot+' '+uw+'s';spCommit(sp);spApplyDown(sp,true,wh);go({modal:null});toast('Success',`${lbl} applied to ${to} inside ${esc(SPACE_DEF[sp].name)}. No items were skipped.`);break;}
   case 'fp-cb':{const P=fpCur(),k=S.fpTab||'folder',d=fpDraft(P,k),r=t.dataset.r,a=t.dataset.act,l=d[r]=d[r]||[];if(t.checked){if(!l.includes(a))l.push(a);}else d[r]=l.filter(x=>x!==a);S.fpd.restore[k]=false;render();break;}
   case 'sp-restore':{const sp=S.spPermsId,k=S.spTab||'space';spDraft(sp,k);S.spd.secs[k]=JSON.parse(JSON.stringify(spDefault(k)));render();break;}   case 'fp-restore':{const P=fpCur(),k=S.fpTab||'folder',up=fpUp(P);fpDraft(P,k);S.fpd.secs[k]=JSON.parse(JSON.stringify(fpBase(P,k)));S.fpd.restore[k]=true;render();break;}
-  case 'fp-cancel':{if(S.fpAsset){if(t.tagName==='A')e.preventDefault();S.fpd=null;S.fpAsset=null;const o=S.fpReturnAs||{view:'assets'};go(Object.assign({openDd:null,modal:null},o));break;}S._back=true;setTimeout(()=>{S._back=false;},0);S.fpd=null;const r=S.fpReturn||{};go({view:'list',scope:r.scope||'parent',pid:r.pid||S.pid,spaceId:r.spaceId||S.spaceId,modal:null});break;}
-  case 'fp-save':{const P=fpCur();fpCommit(P);render();toast('Success',`Saved. ${esc(P.name)} is updated, and new items created inside will get these permissions. Existing items did not change.`);break;}
+  case 'fp-cancel':{S.fpFail=null;if(S.fpAsset){if(t.tagName==='A')e.preventDefault();S.fpd=null;S.fpAsset=null;const o=S.fpReturnAs||{view:'assets'};go(Object.assign({openDd:null,modal:null},o));break;}S._back=true;setTimeout(()=>{S._back=false;},0);S.fpd=null;const r=S.fpReturn||{};go({view:'list',scope:r.scope||'parent',pid:r.pid||S.pid,spaceId:r.spaceId||S.spaceId,modal:null});break;}
+  case 'fp-save':{const P=fpCur();if(protoFailSave&&fpSecsOf(P).some(([k])=>k!=='folder'&&fpSecChanged(P,k))){const own=fpSecChanged(P,'folder');if(own)fpCommit(P,['folder']);S.fpFail={pid:P.id,own,keys:fpSecsOf(P).map(([k])=>k).filter(k=>k!=='folder'&&fpSecChanged(P,k))};toastRoot.innerHTML='';render();break;}S.fpFail=null;fpCommit(P);render();toast('Success',`Saved. ${esc(P.name)} is updated, and new items created inside will get these permissions. Existing items did not change.`);break;}
   case 'fp-apply-open':go({modal:{type:'fpapply',what:'defaults'},openDd:null});break;
   case 'fp-what':S.modal.what=t.value;render();break;
   case 'fp-scope':S.modal.scope=t.value;render();break;
@@ -3575,17 +3594,20 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Prototype review control ---------- */
-let protoOpen=false;
+let protoOpen=false,protoFailSave=false;
 function renderProto(){
  const el=document.getElementById('proto-ctl');
  el.innerHTML=`<button class="pill" data-p="toggle" aria-expanded="${protoOpen}">Prototype</button>${protoOpen?`<div class="panel-box" role="menu">
   <h3>Default Values</h3>
   <button data-p="flow1">Start again</button>
+  <h3>Permissions</h3>
+  <button data-p="failsave" aria-pressed="${protoFailSave}">Make the defaults fail on Save</button>
   </div>`:''}`;
 }
 document.getElementById('proto-ctl').addEventListener('click',e=>{
  const b=e.target.closest('[data-p]');if(!b)return;e.stopPropagation();const p=b.dataset.p;
  if(p==='toggle'){protoOpen=!protoOpen;renderProto();return;}
+ if(p==='failsave'){protoFailSave=!protoFailSave;renderProto();return;}
  protoOpen=false;toastRoot.innerHTML='';
  S=initialState();
  if(p==='flow2'||p==='flow3'){S.parents.push({id:'p1',name:'Lebron Shorts',fields:[{id:'title',mode:'override',value:'',files:[]},{id:'description',mode:'override',value:'',files:[]},{id:'attachments',mode:'override',value:'',files:[]}]});S.pid='p1';S.children.filter(c=>c.base==='Lebron Shorts').forEach(c=>c.parentId='p1');S.scope='parent';}
